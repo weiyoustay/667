@@ -1,0 +1,728 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第1天｜看见真相 - 7天重塑人生</title>
+<meta name="view-transition" content="same-origin">
+    <link rel="preload" as="image" href="xinggui.png" fetchpriority="high">
+<link rel="prefetch" as="image" href="xinggui.png">
+    <style>
+        :root {
+            --bg:#0a0a14;
+            --text:#e0e0e8;
+            --text-secondary:#a0a0b8;
+            --vibrant-blue: #0436FE;
+            --spring-bud: #B7F700;
+            --transition:0.4s ease;
+        }
+        * {
+            margin:0; padding:0; box-sizing:border-box;
+            -webkit-font-smoothing:antialiased;
+        }
+        html, body {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a14;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: var(--text);
+            background-image: url('xinggui.png');
+            background-size: cover;
+            background-position: center;
+            /* background-attachment: fixed; removed for mobile performance */
+        }
+        .page-bg {
+            position: fixed; inset:0; z-index:-2;
+            background: rgba(10,10,20,0.3);
+        }
+        #particleCanvas {
+            position:fixed; inset:0; z-index:-1;
+            pointer-events:none;
+            will-change: transform, opacity;
+        }
+        .scroll {
+            position:fixed; inset:0;
+            overflow-y:auto; overflow-x:hidden;
+            padding: 20px;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        .scroll::-webkit-scrollbar { width: 4px; }
+        .scroll::-webkit-scrollbar-track { background: transparent; }
+        .scroll::-webkit-scrollbar-thumb { background: rgba(183,247,0,0.2); border-radius: 10px; }
+        .scroll::-webkit-scrollbar-thumb:hover { background: rgba(183,247,0,0.4); }
+        .container {
+            max-width: 720px;
+            margin: 60px auto;
+            position:relative; z-index:1;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: subtleFloat 6s ease-in-out infinite;
+        }
+        .tag {
+            color: var(--spring-bud);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        @keyframes letterBounce {
+            0% { transform: translateY(0) skew(-8deg); }
+            50% { transform: translateY(-6px) skew(-8deg); }
+            100% { transform: translateY(0) skew(-8deg); }
+        }
+        @keyframes subtleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes subtlePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            font-weight: 900;
+            margin-bottom: 12px;
+            display: inline-block;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        h1 span {
+            display: inline-block;
+            background: linear-gradient(90deg, #B7F700, #428DFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform: skew(-8deg);
+            animation: letterBounce 2.8s ease-in-out infinite alternate;
+        }
+        h1 span:nth-child(1) { animation-delay: 0s; }
+        h1 span:nth-child(2) { animation-delay: 0.15s; }
+        h1 span:nth-child(3) { animation-delay: 0.3s; }
+        h1 span:nth-child(4) { animation-delay: 0.45s; }
+        .personal-tag {
+            color: var(--spring-bud);
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            opacity: 0.85;
+        }
+        .day-progress {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        .audio-tip {
+            text-align: center;
+            color: var(--spring-bud);
+            font-size: 1rem;
+            margin: 20px 0 30px;
+            opacity: 0.9;
+            transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .player {
+            background: transparent;
+            padding: 0;
+            margin: 0 0 30px 0;
+            border: none;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .play-btn {
+            width: 38px;
+            height: 38px;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            color: var(--text);
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            margin-top: -1px;
+        }
+        .play-btn svg {
+            transition: fill 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .play-btn:hover {
+            color: var(--spring-bud);
+            transform: scale(1.15);
+        }
+        .play-btn:active {
+            transform: scale(0.96);
+        }
+        .play-btn:focus-visible {
+            outline: 2px solid var(--spring-bud);
+            outline-offset: 2px;
+        }
+        .progress-bar {
+            flex:1;
+            height:6px;
+            background: rgba(255,255,255,0.1);
+            border-radius:99px;
+            overflow:hidden;
+            cursor:pointer;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .progress-bar:hover {
+            box-shadow: 0 0 10px rgba(183,247,0,0.2), inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .progress {
+            height:100%;
+            background: linear-gradient(90deg, var(--vibrant-blue), var(--spring-bud));
+            width:0%;
+            transition: width 0.05s linear;
+            position: absolute;
+            left:0; top:0;
+        }
+        .time-group {
+            display: flex;
+            gap:6px;
+            color:var(--text-secondary);
+            font-size:0.85rem;
+            min-width: 80px;
+            justify-content: flex-end;
+            align-items: center;
+            flex-shrink: 0;
+            transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .time-group:hover {
+            color: var(--spring-bud);
+        }
+        .script-box {
+            margin: 40px 0 50px;
+        }
+        .script-title {
+            font-size: 1.1rem;
+            color: var(--spring-bud);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .line {
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 2px solid transparent;
+        }
+        .line:hover {
+            background: rgba(183,247,0,0.05);
+            transform: translateX(4px);
+            border-left-color: var(--spring-bud);
+        }
+        .line:nth-child(1) { animation-delay: 0s; }
+        .line:nth-child(2) { animation-delay: 0.05s; }
+        .line:nth-child(3) { animation-delay: 0.1s; }
+        .line:nth-child(4) { animation-delay: 0.15s; }
+        .line:nth-child(5) { animation-delay: 0.2s; }
+        .line:nth-child(6) { animation-delay: 0.25s; }
+        .line:nth-child(7) { animation-delay: 0.3s; }
+        .line:nth-child(8) { animation-delay: 0.35s; }
+        .en {
+            font-size: 1rem;
+            color: var(--text);
+            line-height: 1.8;
+            margin-bottom: 4px;
+        }
+        .cn {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        .content {
+            padding: 0;
+            margin: 0 0 40px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .content h2 {
+            color: var(--spring-bud);
+            font-size:1.3rem;
+            font-weight: 600;
+            margin-bottom:20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(183,247,0,0.2);
+        }
+        .content p {
+            color: var(--text);
+            font-size:1rem;
+            line-height:1.8;
+            letter-spacing: 0.3px;
+            margin-bottom:18px;
+            transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .content p:hover {
+            color: #f0f0f5;
+        }
+        .tip-box {
+            background: rgba(4, 54, 20, 0.12);
+            border-left:3px solid #4FC3F7;
+            padding:18px;
+            margin:26px 0;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tip-box:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+        }
+        .tip-box h3 {
+            color: var(--spring-bud);
+            font-size:1rem;
+            font-weight: 600;
+            margin-bottom:10px;
+        }
+        .tip-box p {
+            font-size:0.95rem;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.8;
+        }
+        .tip-example {
+            font-size:0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .dig-input {
+            width: 100%;
+            min-height: 80px;
+            margin: 10px 0 20px;
+            padding: 12px 14px;
+            background: rgba(20,20,35,0.5);
+            border: 1px solid rgba(4, 54, 20, 0.3);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dig-input:hover {
+            border-color: rgba(183,247,0,0.4);
+            box-shadow: 0 0 8px rgba(183,247,0,0.1);
+        }
+        .dig-input:focus {
+            border-color: var(--spring-bud);
+            background: rgba(20,20,35,0.7);
+            box-shadow: 0 0 12px rgba(183,247,0,0.15);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 24px; left:20px;
+            width:44px; height:44px;
+            border-radius:50%;
+            background: rgba(20,20,35,0.7);
+            border:1px solid rgba(255,255,255,0.1);
+            color:#fff;
+            display:grid; place-items:center;
+            cursor:pointer;
+            z-index:10;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            border-color: var(--spring-bud);
+            color: var(--spring-bud);
+        }
+        .lock-note {
+            text-align:center;
+            padding:20px 0;
+            color: var(--text-secondary);
+            font-size:0.9rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px 0 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .footer-brand {
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+        .footer-brand span {
+            display: inline-block;
+            background: linear-gradient(90deg, #B7F700, #428DFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform: skew(-8deg);
+            animation: letterBounce 2.8s ease-in-out infinite alternate;
+        }
+        .footer-brand span:nth-child(1) { animation-delay: 0s; }
+        .footer-brand span:nth-child(2) { animation-delay: 0.15s; }
+        .footer-brand span:nth-child(3) { animation-delay: 0.3s; }
+        .footer-brand span:nth-child(4) { animation-delay: 0.45s; }
+        .footer-brand span:nth-child(5) { animation-delay: 0.6s; }
+        .footer-date {
+            font-size: 0.8rem;
+        }
+        .closing-note {
+            text-align: center;
+            color: var(--spring-bud);
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 0.95rem;
+            animation: subtlePulse 3s ease-in-out infinite;
+        }
+/* === Enhanced Interactions === */
+.scroll { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb { background: rgba(183,247,0,0.2); border-radius: 10px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: rgba(183,247,0,0.4); }
+#particleCanvas { will-change: transform, opacity; }
+h1 { will-change: transform; }
+.play-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.play-btn:hover { color: var(--spring-bud); transform: scale(1.15); }
+.play-btn:active { transform: scale(0.9); }
+.play-btn:focus-visible { outline: 2px solid var(--spring-bud); outline-offset: 2px; border-radius: 50%; }
+.back-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.back-btn:hover { background: rgba(183,247,0,0.15); border-color: var(--spring-bud); color: var(--spring-bud); transform: scale(1.1); box-shadow: 0 0 15px rgba(183,247,0,0.25); }
+.back-btn:active { transform: scale(0.95); }
+.back-btn:focus-visible { outline: 2px solid var(--spring-bud); outline-offset: 2px; }
+.progress-bar { transition: box-shadow 0.3s ease; cursor: pointer; }
+.progress-bar:hover { box-shadow: 0 0 12px rgba(183,247,0,0.2); }
+.line { transition: all 0.3s ease; border-radius: 8px; padding: 8px 12px; margin-left: -12px; margin-right: -12px; }
+.line:hover { background: rgba(255,255,255,0.025); transform: translateX(4px); }
+@keyframes subtleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.tag { animation: subtleFloat 3s ease-in-out infinite; }
+body { animation: pageIn 0.1s ease; will-change: transform, opacity; }
+body.no-page-anim { animation: none !important; }
+@keyframes pageIn { from { opacity: 0.7; transform: translate3d(15px,0,0); } }
+    </style>
+</head>
+<body style="background-color:#0a0a14;">
+<div class="page-bg"></div>
+<canvas id="particleCanvas"></canvas>
+<button class="back-btn" onclick="location.href='hall.html'" aria-label="返回成长大厅">←</button>
+
+<div class="scroll">
+<div class="container">
+<header>
+    <div class="tag">DAY 1 · THE TRUTH</div>
+        <div class="day-progress" id="dayProgress"></div>
+	    <h1><span>看</span><span>见</span><span>真</span><span>相</span></h1>
+        <div class="personal-tag" id="personalTag"></div>
+	    <p class="desc">第1天｜停止自我欺骗，看见你无法改变的底层原因</p>
+	</header>
+	<div class="audio-tip">在开始今天的主题之前，来听听今日励志播客</div>
+
+<div class="player">
+    <div class="controls">
+        <button class="play-btn" id="toggleBtn" aria-label="播放音频">
+            <svg id="icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"></path>
+            </svg>
+        </button>
+        <div class="progress-bar" id="progressBar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="time-group">
+            <span id="current">0:00</span>
+            <span>/</span>
+            <span id="total">0:00</span>
+        </div>
+    </div>
+    <audio id="audio" preload="auto" src="https://lf9-music-east.douyinstatic.com/obj/ies-music-hj/7566489679722302257.mp3">
+</div>
+
+<div class="script-box">
+    <div class="script-title">励志音频｜英文对照</div>
+    <div class="line"><div class="en">You know, sometimes I think that you really forget who you are.</div><div class="cn">你知道吗，有时候我觉得，你真的忘了自己是谁。</div></div>
+    <div class="line"><div class="en">You have this energy about you.</div><div class="cn">你身上有一种独特的能量。</div></div>
+    <div class="line"><div class="en">It's in your soul, it's just part of who you are.</div><div class="cn">它藏在你的灵魂里，本就是你的一部分。</div></div>
+    <div class="line"><div class="en">I can see it, other people can see it</div><div class="cn">我能看见，别人也能看见。</div></div>
+    <div class="line"><div class="en">and I know that you certainly feel it.</div><div class="cn">我也知道，你一定感受得到。</div></div>
+    <div class="line"><div class="en">This energy that you have,</div><div class="cn">你所拥有的这份力量。</div></div>
+    <div class="line"><div class="en">it's gravitating you towards something great in this life.</div><div class="cn">正牵引着你，走向生命中真正伟大的事物。</div></div>
+    <div class="line"><div class="en">But I think that you allow daily inconveniences or worries</div><div class="cn">但我觉得，你总被日常琐事、各种焦虑所困扰。</div></div>
+    <div class="line"><div class="en">that you have about the future</div><div class="cn">对未来的担忧。</div></div>
+    <div class="line"><div class="en">or the past to get in the way of that.</div><div class="cn">或是对过去的执念，挡住了你前行的路。</div></div>
+    <div class="line"><div class="en">And it's painful to see.</div><div class="cn">这一切，我看在眼里，疼在心里。</div></div>
+    <div class="line"><div class="en">Far too many people in this world fall short of their true potential for the same reasons.</div><div class="cn">这世上太多人，都因为同样的原因，辜负了自己真正的潜能。</div></div>
+    <div class="line"><div class="en">They think their way out of happiness and into worry.</div><div class="cn">他们亲手把自己推出幸福，拉入焦虑。</div></div>
+    <div class="line"><div class="en">And it takes away their ability to fully embrace the gift that they have,</div><div class="cn">这让他们失去了拥抱自己天赋的能力。</div></div>
+    <div class="line"><div class="en">what makes them who they are.</div><div class="cn">失去了那些让他们成为自己的东西。</div></div>
+    <div class="line"><div class="en">And ultimately they lose sight of the path,</div><div class="cn">最终，他们迷失了方向。</div></div>
+    <div class="line"><div class="en">the journey that they were put here on this earth to explore.</div><div class="cn">忘记了自己来到这世上，本该走的旅程。</div></div>
+    <div class="line"><div class="en">I don't want that to be you.</div><div class="cn">我不希望你变成这样。</div></div>
+    <div class="line"><div class="en">I can't let that be you.</div><div class="cn">我不能让你变成这样。</div></div>
+    <div class="line"><div class="en">I just can't.</div><div class="cn">我真的不能。</div></div>
+    <div class="line"><div class="en">If I'm being a true and honest person to you as a friend,</div><div class="cn">如果我对你真诚相待，以一个朋友的身份。</div></div>
+    <div class="line"><div class="en">Nah man, I don't care if what I'm saying comes off as weird or it's not that deep.</div><div class="cn">我不在乎这些话听起来奇怪，或是不够深刻。</div></div>
+    <div class="line"><div class="en">It is.</div><div class="cn">它的意义，足够深刻。</div></div>
+    <div class="line"><div class="en">The world needs people like you.</div><div class="cn">这个世界，需要像你这样的人。</div></div>
+    <div class="line"><div class="en">You have something special to offer.</div><div class="cn">你拥有独一无二的价值可以给予。</div></div>
+    <div class="line"><div class="en">You do.</div><div class="cn">你真的有。</div></div>
+    <div class="line"><div class="en">And admitting that is not arrogant or stuck up or overly confident.</div><div class="cn">承认这一点，不是傲慢、自负，也不是过度自信。</div></div>
+    <div class="en">It's just the truth.</div><div class="cn">这只是事实。</div>
+    <div class="line"><div class="en">Put here on this earth to experience this life,</div><div class="cn">你来到这世上，体验这一生。</div></div>
+    <div class="line"><div class="en">to fulfill a specific purpose that the world needs.</div><div class="cn">是为了完成这个世界需要的独特使命。</div></div>
+    <div class="line"><div class="en">Don't underestimate yourself.</div><div class="cn">不要低估自己。</div></div>
+    <div class="line"><div class="en">and don't undervalue yourself either.</div><div class="cn">也不要看轻自己。</div></div>
+    <div class="line"><div class="en">You should be confident in who you are.</div><div class="cn">你应该对自己充满信心。</div></div>
+    <div class="line"><div class="en">Embrace what makes you you.</div><div class="cn">拥抱那个让你成为你的一切。</div></div>
+    <div class="line"><div class="en">Pursue that path, the journey.</div><div class="cn">去走那条路，那段属于你的旅程。</div></div>
+    <div class="line"><div class="en">Fully embrace it.</div><div class="cn">全身心地投入它。</div></div>
+    <div class="line"><div class="en">And it doesn't really matter what happens along the way.</div><div class="cn">路上发生什么，其实都不重要。</div></div>
+    <div class="line"><div class="en">Because it's meant for you.</div><div class="cn">因为这一切本就是为你而来。</div></div>
+    <div class="line"><div class="en">Regardless if it's good or bad.</div><div class="cn">无论好坏。</div></div>
+    <div class="line"><div class="en">And don't let fear paralyze you.</div><div class="cn">别让恐惧麻痹你。</div></div>
+    <div class="line"><div class="en">Prevent you from ever taking the first step of completing the journey.</div><div class="cn">别让恐惧阻止你迈出第一步，阻止你走完这段旅程。</div></div>
+    <div class="line"><div class="en">It's what He put you here to do, my friend.</div><div class="cn">这就是你来到这里的意义，我的朋友。</div></div>
+    <div class="line"><div class="en">You were meant to prevail above all else.</div><div class="cn">你生来，就是为了超越一切。</div></div>
+    <div class="line"><div class="en">Any adversity that you run into along the way, it's not something to hide or cower away from,</div><div class="cn">你在路上遇到的所有逆境，都不值得躲避、不值得退缩。</div></div>
+    <div class="line"><div class="en">to be fearful of.</div><div class="cn">不值得害怕。</div></div>
+    <div class="line"><div class="en">It is a blessing, an opportunity to get to know and truly understand who you are.</div><div class="cn">那是祝福，是让你认识并真正理解自己的机会。</div></div>
+    <div class="line"><div class="en">To find confidence in your identity and what gives your life meaning.</div><div class="cn">让你在自己的身份里找到自信，找到生命的意义。</div></div>
+    <div class="line"><div class="en">I get goosebumps just thinking about it.</div><div class="cn">只要想到这些，我就会浑身起鸡皮疙瘩。</div></div>
+    <div class="line"><div class="en">And I want to see you pursue that journey fully.</div><div class="cn">我真的想看见，你去奔赴这段旅程。</div></div>
+    <div class="line"><div class="en">Don't hold back.</div><div class="cn">别再克制自己。</div></div>
+    <div class="line"><div class="en">Please, do not hold back.</div><div class="cn">拜托，千万不要再克制。</div></div>
+</div>
+
+<div class="content">
+    <h2>Day1 核心｜看见真相：你无法改变的真正原因</h2>
+
+    <p>今天，我要揭穿一个你骗了自己十几年的谎言。</p>
+
+    <p>你无数次试图改变，又无数次退回原点。</p>
+    <p>你立下过无数目标，收藏过无数方法论，咬牙坚持过无数个日夜，可最后依旧回到原地。你开始自我攻击，把一切归咎于懒惰、拖延、意志力薄弱，你觉得自己无可救药，却从未看清：你无法改变，从来不是能力问题，而是**你一直在用生命捍卫一套让你停滞不前的身份系统**，并用层层谎言把真相裹得密不透风。</p>
+    <p>这个时代最恶毒的谎言，就是告诉你：只要足够自律、足够努力，就能变成想要的样子。于是你拼命模仿强者的行为，强迫自己执行严苛计划，可你的大脑、你的潜意识、你的身体，全都在无声反抗。因为行为是水面的浮萍，而**身份是水下的根**，根不改变，浮萍永远漂回原地。</p>
+    <p>你不会上升到目标的高度，只会跌回你身份的基线。</p>
+    <p>一个真正的健身者，不需要强迫自己吃健康餐，因为垃圾食品会让他生理不适；一个真正的创作者，不需要强迫自己输出，因为停止创作会让他精神空虚；一个真正自律的人，不需要强迫自己早起，因为赖床会让他感到浪费生命。他们的行为，不是意志力的挣扎，而是身份的自然流露。而你，恰恰相反——你嘴上想要结果，心里却固守着旧身份，你只是在假装改变，你的潜意识比你更诚实。</p>
+    <p>你所有的拖延、摆烂、逃避、放弃，都不是意外，而是**潜意识的精准执行**。你拖延工作，不是懒，是在逃避完成后被评判的恐惧；你死守消耗你的生活，不是没勇气，是在追求虚假的安全感；你沉迷无意义的娱乐，不是爱放纵，是在逃避面对真实的自己；你反复放弃目标，不是意志力差，是你的潜意识在忠诚守护旧身份——它害怕改变，害怕未知，害怕失去熟悉的痛苦，因为痛苦比未知更让你有安全感。</p>
+    <p>你以为你在追求改变，其实你在**用一切方式维持现状**。你的大脑是一套生存策略机器，它的终极使命不是让你变好，而是让你存活。这里的存活，不是物理生命，而是**心理身份的存活**。你从小到大形成的信念、标签、自我认知，构成了你的身份边界，大脑会不惜一切代价捍卫这个边界，哪怕这个边界是牢笼，是泥潭，是毁灭。</p>
+    <p>你对自己说的第一大谎言：我只是还没开始，只要我开始，就能做好。这句话让你永远活在虚假的优越感里，不用面对「我其实没有能力面对挑战」的真相；第二大谎言：我没有时间/没有钱/没有机会，把责任推给外界，不用承认「我根本不想承担改变的代价」；第三大谎言：等我准备好，我就行动，而准备好永远不会到来，因为你害怕行动后暴露自己的脆弱；第四大谎言：我试过了，没用，用失败合理化自己的退缩，不用承认「我从未真正接纳新身份」。</p>
+    <p>这些谎言像一层厚厚的茧，把你包裹在舒适的痛苦里。你抱怨生活不公，抱怨自己不够好，却从未敢撕开这层茧，直面最核心的真相：**你现在的一切，都是你身份的必然结果**。你的贫穷、疲惫、内耗、平庸，不是命运的惩罚，而是你潜意识选择的生活，是你每天用行为投票选出的人生。</p>
+    <p>你每天刷3小时短视频，不是缺乏自制力，是你认同「我是一个只能靠娱乐麻痹自己的人」；你每天熬夜内耗，不是工作忙，是你认同「我是一个不敢面对明天的人」；你放弃成长，不是没天赋，是你认同「我是一个不配拥有更好生活的人」。你的每一个微小行为，都在给旧身份投票，日复一日，形成闭环，最终把你困在永恒的循环里。</p>
+    <p>大多数人终其一生，都在**扮演社会分配的角色，模仿他人的人生脚本**，从未活过自己。你被灌输要稳定、要合群、要符合期待，于是你把真实的欲望、天赋、能量深埋心底，戴上「普通人」的面具，活成千人一面的样子。你以为这是安全，其实这是死亡——是精神的死亡，是灵魂的沉睡。</p>
+    <p>改变的本质，从来不是修正行为，而是**解构旧身份，重塑新自我**。这是一场残酷的自我革命，你要亲手杀死那个你熟悉的自己，杀死那个懦弱、逃避、自我欺骗的自己，杀死那个活在他人期待里的自己。这个过程会痛苦，会撕裂，会让你感到失去一切，但这是重生的必经之路。</p>
+    <p>你不敢改变的终极根源，是**你害怕失去旧身份带来的虚假归属感**。你害怕脱离原来的圈子，害怕别人说你变了，害怕独自面对未知的道路。于是你选择妥协，选择合群，选择用平庸换取安全感，用压抑换取认可，最终活成自己最讨厌的样子。</p>
+    <p>可你忘了，真正的归属感，从来不是来自合群，而是来自**对自我的忠诚**；真正的安全感，从来不是来自稳定，而是来自**掌控自我的力量**；真正的人生，从来不是活成别人期待的样子，而是活成自己灵魂渴望的模样。</p>
+    <p>你之所以觉得改变难，是因为你一直在**用外力对抗内力**。用意志力强迫自己，用焦虑驱动自己，用外界评价绑架自己，这些都是外力，短暂有效，长期失效。而真正的改变，是内力觉醒——是你从心底接纳新身份，让新身份成为你的本能，让新行为成为你的自然反应，不用强迫，不用坚持，不用痛苦。</p>
+    <p>今天，我不要你制定任何计划，不要你做出任何承诺，我只要你做一件事：**看见真相**。</p>
+    <p>看见你所有的自我欺骗，看见你所有的逃避懦弱，看见你所有的身份枷锁，看见你一直忠诚于那个让你痛苦的旧自己。看见不是自责，不是批判，不是自我攻击，而是清醒——是从沉睡中醒来，是从幻觉中落地，是从循环中跳出。</p>
+    <p>当你真正看见，你就无法再假装看不见；当你真正清醒，你就无法再假装沉睡；当你真正触碰真相，你就无法再退回谎言。这就是改变的起点，也是重生的开端。</p>
+    <p>这个世界上，只有极少数人敢直面真相，敢解构自我，敢重塑人生。大多数人宁愿活在舒适的谎言里，直到生命尽头，都不曾真正活过一天。而你，既然来到这里，就注定不是大多数人。</p>
+    <p>你身上的能量，你的天赋，你的使命，都在等待你撕开谎言的枷锁，等待你接纳真实的自己，等待你从旧身份的牢笼中解放出来。你生来不是为了蜷缩在角落，不是为了迎合他人，不是为了平庸度日，你生来是为了绽放，是为了创造，是为了活成独一无二的自己。</p>
+    <p>别让焦虑掩盖你的光芒，别让恐惧消耗你的能量，别让谎言困住你的人生。你的能量超乎你想象，你的潜力没有边界，你的人生拥有无限可能，只要你愿意，看见真相，放下欺骗，拥抱真正的自己。</p>
+    <p>改变的第一步，不是行动，是看见。重生的第一步，不是开始，是诚实。今天，就是你人生的转折点——从看见真相开始，从停止自我欺骗开始，从找回真正的自己开始。</p>
+
+    <div class="tip-box">
+        <h3>今日深度挖掘（必须完成）</h3>
+        
+        <p>1. 写下你对自己说过的5句核心谎言，每一句对应一句残酷真相。</p>
+        <div class="tip-example">例：谎言「我没有时间」→ 真相「我把时间花在了不重要的事上」</div>
+        <textarea class="dig-input" id="dig1" placeholder="请在这里输入你的答案..."></textarea>
+
+        <p>2. 客观描述你的旧身份：我用哪些行为，证明我是这样的人？</p>
+        <div class="tip-example">例：我经常刷手机到深夜 → 证明我是逃避现实的人</div>
+        <textarea class="dig-input" id="dig2" placeholder="请在这里输入你的答案..."></textarea>
+
+        <p>3. 写出旧身份带给你的所有痛苦，以及你为它付出的代价。</p>
+        <div class="tip-example">例：内耗、失眠、焦虑、后悔、浪费时间</div>
+        <textarea class="dig-input" id="dig3" placeholder="请在这里输入你的答案..."></textarea>
+
+        <p>4. 写出你灵魂渴望的新身份，以及这个身份的自然行为。</p>
+        <div class="tip-example">例：自律者 → 早睡、专注、长期主义</div>
+        <textarea class="dig-input" id="dig4" placeholder="请在这里输入你的答案..."></textarea>
+
+        <p>5. 写下一句终极承诺：我从此刻起，停止自我欺骗，忠诚于真实的自己。</p>
+        <textarea class="dig-input" id="dig5" placeholder="请在这里输入你的答案..."></textarea>
+    </div>
+
+    <div class="closing-note">
+        看见，就是疗愈的开始。<br>
+        不用急着改变，先与真实的自己相遇，就已经是最好的开始。<br>
+        明天，我们一起学习如何真正接纳自己，与自己温柔和解。
+    </div>
+</div>
+
+<div class="lock-note" id="unlockTip">明日内容将在 凌晨0点 自动解锁｜每日0点更新</div>
+
+<div class="footer">
+    <div class="footer-brand"><span>Y</span><span>o</span><span>u</span> <span>捻</span><span>光</span></div>
+    <div class="footer-date" id="footerDate"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const audio = document.getElementById('audio');
+const toggleBtn = document.getElementById('toggleBtn');
+const icon = document.getElementById('icon');
+const progress = document.getElementById('progress');
+const current = document.getElementById('current');
+const total = document.getElementById('total');
+const progressBar = document.getElementById('progressBar');
+
+const playSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>`;
+const pauseSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"></path></svg>`;
+
+function fmt(t) {
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+}
+
+audio.addEventListener('loadedmetadata', () => {
+    total.innerText = fmt(audio.duration);
+});
+
+toggleBtn.addEventListener('click', () => {
+    if (audio.paused) {
+        audio.play();
+        icon.innerHTML = pauseSvg;
+    } else {
+        audio.pause();
+        icon.innerHTML = playSvg;
+    }
+});
+
+audio.addEventListener('timeupdate', () => {
+    current.innerText = fmt(audio.currentTime);
+    progress.style.width = (audio.currentTime / audio.duration) * 100 + '%';
+});
+
+let isDragging = false;
+function seekToPosition(e) {
+    e.preventDefault();
+    const rect = progressBar.getBoundingClientRect();
+    const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+    const percent = (clientX - rect.left) / rect.width;
+    const seekTime = audio.duration * Math.max(0, Math.min(1, percent));
+    
+    audio.currentTime = seekTime;
+    progress.style.width = (seekTime / audio.duration) * 100 + '%';
+    current.innerText = fmt(seekTime);
+}
+
+progressBar.addEventListener('mousedown', (e) => { isDragging = true; seekToPosition(e); });
+document.addEventListener('mousemove', (e) => { if(isDragging) seekToPosition(e); });
+document.addEventListener('mouseup', () => { isDragging = false; });
+
+progressBar.addEventListener('touchstart', (e) => { isDragging = true; seekToPosition(e); });
+document.addEventListener('touchmove', (e) => { if(isDragging) seekToPosition(e); });
+document.addEventListener('touchend', () => { isDragging = false; });
+
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let w = innerWidth, h = innerHeight;
+canvas.width = w; canvas.height = h;
+class Particle{
+  constructor(){
+    this.x=Math.random()*w;
+    this.y=Math.random()*h;
+    this.s=Math.random()*1.5+0.3;
+    this.vx=(Math.random()-0.5)*0.3;
+    this.vy=(Math.random()-0.5)*0.3;
+    this.o=Math.random()*0.4+0.1;
+    this.hue = Math.random() > 0.5 ? 220 + Math.random()*20 : 90 + Math.random()*20;
+  }
+  update(){
+    this.x+=this.vx;
+    this.y+=this.vy;
+    if(this.x<0||this.x>w)this.vx*=-1;
+    if(this.y<0||this.y>h)this.vy*=-1;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.s,0,Math.PI*2);
+    ctx.fillStyle=`hsla(${this.hue}, 90%, 65%, ${this.o})`;
+    ctx.fill();
+  }
+}
+const particles=Array.from({length:80},()=>new Particle());
+function anim(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(anim);
+}
+anim();
+
+const week = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const now = new Date();
+const dayName = week[now.getDay()];
+const monthName = months[now.getMonth()];
+const dateStr = `${monthName} ${now.getDate()}, ${now.getFullYear()} · ${dayName}`;
+document.getElementById('footerDate').innerText = dateStr;
+
+function updateUnlockTimer() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const diff = midnight - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    let timeText = h > 0 ? `${h} 小时 ${m} 分钟` : `${m} 分钟`;
+    document.getElementById('unlockTip').innerText = `明日内容将在 ${timeText} 后自动解锁｜每日 0 点更新`;
+}
+updateUnlockTimer();
+setInterval(updateUnlockTimer, 60000);
+
+const storageKey = "day1_dig_data";
+function loadDigData() {
+    const saved = localStorage.getItem(storageKey);
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    document.getElementById('dig1').value = data.q1 || '';
+    document.getElementById('dig2').value = data.q2 || '';
+    document.getElementById('dig3').value = data.q3 || '';
+    document.getElementById('dig4').value = data.q4 || '';
+    document.getElementById('dig5').value = data.q5 || '';
+}
+function saveDigData() {
+    const data = {
+        q1: document.getElementById('dig1').value,
+        q2: document.getElementById('dig2').value,
+        q3: document.getElementById('dig3').value,
+        q4: document.getElementById('dig4').value,
+        q5: document.getElementById('dig5').value
+    };
+    localStorage.setItem(storageKey, JSON.stringify(data));
+}
+document.querySelectorAll('.dig-input').forEach(input => {
+    input.addEventListener('input', saveDigData);
+});
+window.addEventListener('DOMContentLoaded', loadDigData);
+</script>
+<script>
+(function(){
+var n=performance.getEntriesByType('navigation')[0];
+if(n&&n.type==='back_forward') document.body.classList.add('no-page-anim');
+var pn=localStorage.getItem('playerName');if(pn)document.getElementById('personalTag').innerText=pn+' 的成长之旅';
+var s1=localStorage.getItem('startDate'),jd=1;
+if(s1){var st=new Date(parseInt(s1));st.setHours(0,0,0,0);var n2=new Date();n2.setHours(0,0,0,0);jd=Math.min(Math.floor((n2-st)/86400000)+1,7);}
+var dp=document.getElementById('dayProgress');
+if(!dp){dp=document.createElement('div');dp.id='dayProgress';dp.className='day-progress';var h1=document.querySelector('header h1');if(h1)h1.parentNode.insertBefore(dp,h1);}
+if(dp)dp.innerText='你的旅程 · 第 '+jd+'/7 天';
+var bb=document.querySelector('.back-btn');if(bb){var m=bb.getAttribute('onclick');if(m){var u=m.match(/location\.href='([^']+)'/);if(u){bb.removeAttribute('onclick');bb.addEventListener('click',function(e){e.preventDefault();location.href=u[1]});}}}
+})();
+</script>
+</body>
+</html>

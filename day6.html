@@ -1,0 +1,751 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第6天｜升级心智 - 7天重塑人生</title>
+<link rel="preload" as="image" href="hailang.png" fetchpriority="high">
+<link rel="prefetch" as="image" href="hailang.png">
+<meta name="view-transition" content="same-origin">
+    <style>
+        :root {
+            --bg:#0a0a14;
+            --text:#e0e0e8;
+            --text-secondary:#a0a0b8;
+            --vibrant-blue: #0436FE;
+            --spring-bud: #B7F700;
+            --transition:0.4s ease;
+        }
+        * {
+            margin:0; padding:0; box-sizing:border-box;
+            -webkit-font-smoothing:antialiased;
+        }
+        html, body {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a14;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: var(--text);
+            background-image: url('hailang.png');
+            background-size: cover;
+            background-position: center;
+            /* background-attachment: fixed; removed for mobile performance */
+        }
+        .page-bg {
+            position: fixed; inset:0; z-index:-2;
+            background: rgba(10,10,20,0.3);
+        }
+        #particleCanvas {
+            position:fixed; inset:0; z-index:-1;
+            pointer-events:none;
+        }
+        .scroll {
+            position:fixed; inset:0;
+            overflow-y:auto; overflow-x:hidden;
+            padding: 20px;
+        }
+        .container {
+            max-width: 720px;
+            margin: 60px auto;
+            position:relative; z-index:1;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tag {
+            color: var(--spring-bud);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        @keyframes letterBounce {
+            0% { transform: translateY(0) skew(-8deg); }
+            50% { transform: translateY(-6px) skew(-8deg); }
+            100% { transform: translateY(0) skew(-8deg); }
+        }
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            font-weight: 900;
+            margin-bottom: 12px;
+            display: inline-block;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        h1 span {
+            display: inline-block;
+            background: linear-gradient(90deg, #B7F700, #428DFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform: skew(-8deg);
+            animation: letterBounce 2.8s ease-in-out infinite alternate;
+        }
+        h1 span:nth-child(1) { animation-delay: 0s; }
+        h1 span:nth-child(2) { animation-delay: 0.15s; }
+        h1 span:nth-child(3) { animation-delay: 0.3s; }
+        h1 span:nth-child(4) { animation-delay: 0.45s; }
+        .personal-tag {
+            color: var(--spring-bud);
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            opacity: 0.85;
+        }
+        .day-progress {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        .audio-tip {
+            text-align: center;
+            color: var(--spring-bud);
+            font-size: 1rem;
+            margin: 20px 0 30px;
+            opacity: 0.9;
+        }
+        .player {
+            background: transparent;
+            padding: 0;
+            margin: 0 0 30px 0;
+            border: none;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .play-btn {
+            width: 38px;
+            height: 38px;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            color: var(--text);
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+            margin-top: -1px;
+        }
+        .play-btn:hover {
+            color: var(--spring-bud);
+            transform: scale(1.08);
+        }
+        .progress-bar {
+            flex:1;
+            height:6px;
+            background: rgba(255,255,255,0.1);
+            border-radius:99px;
+            overflow:hidden;
+            cursor:pointer;
+            position: relative;
+        }
+        .progress {
+            height:100%;
+            background: linear-gradient(90deg, var(--vibrant-blue), var(--spring-bud));
+            width:0%;
+            transition: width 0.05s linear;
+            position: absolute;
+            left:0; top:0;
+        }
+        .time-group {
+            display: flex;
+            gap:6px;
+            color:var(--text-secondary);
+            font-size:0.85rem;
+            min-width: 80px;
+            justify-content: flex-end;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .script-box {
+            margin: 40px 0 50px;
+        }
+        .script-title {
+            font-size: 1.1rem;
+            color: var(--spring-bud);
+            margin-bottom: 20px;
+        }
+        .line {
+            margin-bottom: 12px;
+            padding: 6px 0;
+        }
+        .en {
+            font-size: 1rem;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 4px;
+        }
+        .cn {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .content {
+            padding: 0;
+            margin: 0 0 40px 0;
+        }
+        .content h2 {
+            color: var(--spring-bud);
+            font-size:1.3rem;
+            margin-bottom:20px;
+        }
+        .content p {
+            color: var(--text);
+            font-size:1rem;
+            line-height:1.9;
+            margin-bottom:18px;
+        }
+        .tip-box {
+            background: rgba(4, 54, 20, 0.12);
+            border-left:3px solid #4FC3F7;
+            padding:18px;
+            margin:26px 0;
+            border-radius: 0 12px 12px 0;
+        }
+        .tip-box h3 {
+            color: var(--spring-bud);
+            font-size:1rem;
+            margin-bottom:10px;
+        }
+        .tip-box p {
+            font-size:0.95rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .dig-input {
+            width: 100%;
+            min-height: 80px;
+            margin: 10px 0 20px;
+            padding: 12px 14px;
+            background: rgba(20,20,35,0.5);
+            border: 1px solid rgba(4, 54, 20, 0.3);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        .dig-input:focus {
+            border-color: var(--spring-bud);
+            background: rgba(20,20,35,0.7);
+        }
+        .back-btn {
+            position: fixed;
+            top: 24px; left:20px;
+            width:44px; height:44px;
+            border-radius:50%;
+            background: rgba(20,20,35,0.7);
+            border:1px solid rgba(255,255,255,0.1);
+            color:#fff;
+            display:grid; place-items:center;
+            cursor:pointer;
+            z-index:10;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            border-color: var(--spring-bud);
+            color: var(--spring-bud);
+        }
+        .lock-note {
+            text-align:center;
+            padding:20px 0;
+            color: var(--text-secondary);
+            font-size:0.9rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px 0 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .footer-brand {
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+        .footer-brand span {
+            display: inline-block;
+            background: linear-gradient(90deg, #B7F700, #428DFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform: skew(-8deg);
+            animation: letterBounce 2.8s ease-in-out infinite alternate;
+        }
+        .footer-brand span:nth-child(1) { animation-delay: 0s; }
+        .footer-brand span:nth-child(2) { animation-delay: 0.15s; }
+        .footer-brand span:nth-child(3) { animation-delay: 0.3s; }
+        .footer-brand span:nth-child(4) { animation-delay: 0.45s; }
+        .footer-brand span:nth-child(5) { animation-delay: 0.6s; }
+        .footer-date {
+            font-size: 0.8rem;
+        }
+        .closing-note {
+            text-align: center;
+            color: var(--spring-bud);
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+/* === Enhanced Interactions === */
+.scroll { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb { background: rgba(183,247,0,0.2); border-radius: 10px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: rgba(183,247,0,0.4); }
+#particleCanvas { will-change: transform, opacity; }
+h1 { will-change: transform; }
+.play-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.play-btn:hover { color: var(--spring-bud); transform: scale(1.15); }
+.play-btn:active { transform: scale(0.9); }
+.play-btn:focus-visible { outline: 2px solid var(--spring-bud); outline-offset: 2px; border-radius: 50%; }
+.back-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.back-btn:hover { background: rgba(183,247,0,0.15); border-color: var(--spring-bud); color: var(--spring-bud); transform: scale(1.1); box-shadow: 0 0 15px rgba(183,247,0,0.25); }
+.back-btn:active { transform: scale(0.95); }
+.back-btn:focus-visible { outline: 2px solid var(--spring-bud); outline-offset: 2px; }
+.progress-bar { transition: box-shadow 0.3s ease; cursor: pointer; }
+.progress-bar:hover { box-shadow: 0 0 12px rgba(183,247,0,0.2); }
+.dig-input { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.dig-input:hover { border-color: rgba(183,247,0,0.35); box-shadow: 0 0 8px rgba(183,247,0,0.08); }
+.dig-input:focus { border-color: var(--spring-bud); background: rgba(20,20,35,0.7); box-shadow: 0 0 15px rgba(183,247,0,0.15); }
+.tip-box { transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+.tip-box:hover { border-left-color: var(--spring-bud); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+.line { transition: all 0.3s ease; border-radius: 8px; padding: 8px 12px; margin-left: -12px; margin-right: -12px; }
+.line:hover { background: rgba(255,255,255,0.025); transform: translateX(4px); }
+.content h2 { position: relative; padding-bottom: 12px; }
+.content h2::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 2px; background: linear-gradient(90deg, var(--spring-bud), transparent); border-radius: 2px; }
+@keyframes subtleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.tag { animation: subtleFloat 3s ease-in-out infinite; }
+.closing-note { transition: all 0.3s ease; }
+.closing-note:hover { text-shadow: 0 0 15px rgba(183,247,0,0.3); }
+body { animation: pageIn 0.1s ease; will-change: transform, opacity; }
+body.no-page-anim { animation: none !important; }
+@keyframes pageIn { from { opacity: 0.7; transform: translate3d(15px,0,0); } }
+    </style>
+</head>
+<body style="background-color:#0a0a14;">
+<div class="page-bg"></div>
+<canvas id="particleCanvas"></canvas>
+<button class="back-btn" onclick="location.href='hall.html'" aria-label="返回成长大厅">←</button>
+
+<div class="scroll">
+<div class="container">
+<header>
+    <div class="tag">DAY 6 · MINDSET UPGRADE</div>
+    <h1><span>升</span><span>级</span><span>心</span><span>智</span></h1>
+    <div class="personal-tag" id="personalTag"></div>
+    <p class="desc">第6天｜心智层级决定人生上限，向内升级才是终身蜕变</p>
+</header>
+
+<div class="audio-tip">在开始今天的主题之前，请你认真听完这段关于认知与价值的演讲</div>
+
+<div class="player">
+    <div class="controls">
+        <button class="play-btn" id="toggleBtn" aria-label="播放音频">
+            <svg id="icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"></path>
+            </svg>
+        </button>
+        <div class="progress-bar" id="progressBar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="time-group">
+            <span id="current">0:00</span>
+            <span>/</span>
+            <span id="total">0:00</span>
+        </div>
+    </div>
+    <audio id="audio" preload="auto" src="https://sf6-cdn-tos.douyinstatic.com/obj/ies-music/7514219354213468937.mp3"></audio>
+</div>
+
+<div class="script-box">
+    <div class="script-title">励志音频｜完整英文对照</div>
+
+    <div class="line">
+        <div class="en">No one will ever pay you what you're worth.</div>
+        <div class="cn">永远没有人根据你的价值来支付你的薪酬。</div>
+    </div>
+    <div class="line">
+        <div class="en">They'll only ever pay you what they think you're worth.</div>
+        <div class="cn">他们只按自己所认可的你的价值支付你薪酬。</div>
+    </div>
+    <div class="line">
+        <div class="en">And you control their thinking.</div>
+        <div class="cn">你能掌控他们的想法。</div>
+    </div>
+    <div class="line">
+        <div class="en">Not like this.</div>
+        <div class="cn">但不是这样控制的。</div>
+    </div>
+    <div class="line">
+        <div class="en">Although that would be cool.</div>
+        <div class="cn">尽管那样很赞。</div>
+    </div>
+    <div class="line">
+        <div class="en">That would be really cool.</div>
+        <div class="cn">能那样可太赞了。</div>
+    </div>
+    <div class="line">
+        <div class="en">Instead, like this: clearly defining and communicating your value are essential to being paid well for your excellence.</div>
+        <div class="cn">然而，实际上应该这样做：清楚地定义并传达自己的价值，对于为自己的优秀赢得等价回报是十分重要的。</div>
+    </div>
+    <div class="line">
+        <div class="en">And I did that by asking key value questions.</div>
+        <div class="cn">我通过问自己几个关键价值问题来做到这一点。</div>
+    </div>
+    <div class="line">
+        <div class="en">What are my clients' needs and how do I meet them?</div>
+        <div class="cn">我的客户需要什么？我如何帮他们实现？</div>
+    </div>
+    <div class="line">
+        <div class="en">What is my unique skill set that makes me better qualified to serve my clients?</div>
+        <div class="cn">对客户来说，我与别人相比独特的专长是什么？</div>
+    </div>
+    <div class="line">
+        <div class="en">What do I do that no one else does?</div>
+        <div class="cn">我提供的什么服务是独一无二的？</div>
+    </div>
+    <div class="line">
+        <div class="en">What problems do I solve for clients?</div>
+        <div class="cn">我为客户解决了哪些问题？</div>
+    </div>
+    <div class="line">
+        <div class="en">What value do I add?</div>
+        <div class="cn">为客户的公司增加了多大价值？</div>
+    </div>
+    <div class="line">
+        <div class="en">I had done the homework.</div>
+        <div class="cn">我做了功课。</div>
+    </div>
+    <div class="line">
+        <div class="en">I knew the value was there.</div>
+        <div class="cn">我清楚自己有这个价值。</div>
+    </div>
+    <div class="line">
+        <div class="en">So when prospects came, I prepared the proposals with the new higher pricing and sent them out and communicated the value.</div>
+        <div class="cn">所以当机会来临，我把准备好的提价方案发给客户，并与客户探讨其中的价值。</div>
+    </div>
+    <div class="line">
+        <div class="en">How's the story end?</div>
+        <div class="cn">结果呢？</div>
+    </div>
+    <div class="line">
+        <div class="en">Clients continue to hire me and refer me and recommend me.</div>
+        <div class="cn">客户不但继续与我合作，还把我推荐给更多人。</div>
+    </div>
+    <div class="line">
+        <div class="en">And I'm still here.</div>
+        <div class="cn">我的生意还在。</div>
+    </div>
+    <div class="line">
+        <div class="en">And I share the story because doubts and fears are natural and normal, but they don't define our value and they shouldn't limit our earning potential.</div>
+        <div class="cn">与你们分享这故事，是因为疑惑与恐惧都是自然正常的，但这些都不决定你的价值，也不应该制约我们赚钱的能力。</div>
+    </div>
+    <div class="line">
+        <div class="en">One thing I shared with her is that it's so important to find your own voice.</div>
+        <div class="cn">我与她分享了一件非常重要的事：找到自己的声音。</div>
+    </div>
+    <div class="line">
+        <div class="en">A voice that's authentic and true to you.</div>
+        <div class="cn">一个对你而言，准确且真实的声音。</div>
+    </div>
+    <div class="line">
+        <div class="en">Don't try to channel your sister-in-law just because she's a great salesperson or your neighbor who tells a great joke.</div>
+        <div class="cn">不用学你善于销售的嫂子，也不用学特别会说笑话的邻居。</div>
+    </div>
+    <div class="line">
+        <div class="en">If that's not who you are, give up this notion that that's shooting your own horn.</div>
+        <div class="cn">因为那都不是你。试着放下“自吹自擂”的成见。</div>
+    </div>
+    <div class="line">
+        <div class="en">Make it about the other party.</div>
+        <div class="cn">从对方的角度观察。</div>
+    </div>
+    <div class="line">
+        <div class="en">Focus on serving and adding your value and it won't feel like bragging.</div>
+        <div class="cn">关注服务和价值的提升，就不会觉得自夸。</div>
+    </div>
+    <div class="line">
+        <div class="en">What do you love about what you do?</div>
+        <div class="cn">你喜欢工作的哪部分？</div>
+    </div>
+    <div class="line">
+        <div class="en">What excites you about the work that you do?</div>
+        <div class="cn">工作中什么事让你充满热情？</div>
+    </div>
+    <div class="line">
+        <div class="en">If you connect with that, communicating your value will come naturally.</div>
+        <div class="cn">如果将这些联系起来，必定会传达你的价值。</div>
+    </div>
+    <div class="line">
+        <div class="en">Being properly valued is so important and you can hear in this story that the implications range far beyond just finances into the realm of self-respect, self-confidence.</div>
+        <div class="cn">能被正确的评价是很重要的，从这件事可以看出，其影响范围不但超出了金钱，而且还进入了自尊自信的范畴。</div>
+    </div>
+    <div class="line">
+        <div class="en">Today I've told two stories. One about defining our value and the other about communicating our value.</div>
+        <div class="cn">今天我分享了两个故事：一个是确定自我价值；另一个是传达自我价值。</div>
+    </div>
+    <div class="line">
+        <div class="en">And these are the two elements to realizing our full earning potential.</div>
+        <div class="cn">这两个要素，让我们意识到了自己赚钱的潜力。</div>
+    </div>
+    <div class="line">
+        <div class="en">That's the equation.</div>
+        <div class="cn">这就是核心公式。</div>
+    </div>
+    <div class="line">
+        <div class="en">And if you're sitting in the audience today and you're not being paid what you're worth, I'd like to welcome you into this equation.</div>
+        <div class="cn">如果今天坐在观众席的你，拿到的薪水与你的价值不等，我欢迎你使用这个等式。</div>
+    </div>
+    <div class="line">
+        <div class="en">Just imagine what life could be like.</div>
+        <div class="cn">想象一下生活会怎样变化。</div>
+    </div>
+    <div class="line">
+        <div class="en">How much more we could do.</div>
+        <div class="cn">我们能更多地做些什么。</div>
+    </div>
+    <div class="line">
+        <div class="en">How much more we could give back.</div>
+        <div class="cn">我们能更多地回赠些什么。</div>
+    </div>
+    <div class="line">
+        <div class="en">How much more we could plan for the future.</div>
+        <div class="cn">能更多地为未来做出哪些计划。</div>
+    </div>
+    <div class="line">
+        <div class="en">How validated and respected we would feel if we could earn our full potential, realize our full value.</div>
+        <div class="cn">如果我们能够获得与我们潜力相对应的收入，实现自我最大的价值，会发觉自己多踏实自信。</div>
+    </div>
+    <div class="line">
+        <div class="en">No one will ever pay you what you're worth.</div>
+        <div class="cn">没有人会按你的价值买单。</div>
+    </div>
+    <div class="line">
+        <div class="en">They'll only ever pay you what they think you're worth and you control their thinking.</div>
+        <div class="cn">他们只按自己认可的你的价值买单，但你可以掌控他们的想法。</div>
+    </div>
+</div>
+
+<div class="content">
+    <h2>Day6 核心｜升级心智：心智层级决定人生上限，向内升级才是终身蜕变</h2>
+
+    <p>很多人一辈子拼命努力、坚持自律、不断给自己定下目标，却始终活不出想要的人生，努力没有回报，坚持没有结果，想要改变却屡屡碰壁，日复一日陷入内耗与循环。绝大多数人都以为，人生不够好，是行动力不够、运气不好、资源不足、不够自律，却很少有人明白，真正拉开人与人差距的，从来不是外在付出，而是一个人心智所处的层级。你的人生是什么模样，完全由你的心智高度决定，你处在什么样的心智层次，就会拥有什么样的认知、选择、格局与生活，不提升内在心智，再拼命折腾也只能原地打转。</p>
+
+    <p>人的心智并不是一成不变的，它会随着经历、思考、觉醒不断从低级走向高级，层层递进、逐步成长，这也是心理学众多经典理论共同印证的规律。心智一共分为九个清晰的成长阶段，每一个阶段都对应着不一样的活法、想法与处事方式，普通人大多困在中间层级，一辈子无法向上突破。第一层是冲动阶段，处在这个层级的人完全被情绪支配，做事随心所欲、是非黑白极端片面，遇事只会情绪化反应，被本能带着走，不会思考后果，容易冲动犯错、任性行事，被当下的感受掌控所有人生选择。第二层是自我保护阶段，这类人习惯性认为世界充满危险，凡事只考虑自己，遇事逃避、习惯性隐瞒、敷衍应付，不敢直面问题，只会一味自保，害怕受伤、害怕吃亏，永远活在防备与焦虑当中。第三层是从众阶段，这类人没有独立思考能力，习惯跟随大众、依附群体，别人怎么做自己就怎么做，把世俗规则、旁人看法当成绝对真理，不敢有不一样的想法，害怕与众不同被孤立，一辈子活在别人的标准里，不敢追寻自己真正想要的生活。</p>
+
+    <p>第四层是自我觉醒阶段，这是普通人成长的重要转折点，很多人到这里就停下脚步。处在这个层级的人，慢慢发现内心想法和现实生活完全脱节，开始怀疑一直以来的认知，迷茫困惑、不知所措，不再盲目跟风，却又找不到属于自己的方向，常常自我纠结、自我怀疑，一边厌恶现状，一边又无力改变。第五层是自觉阶段，人开始建立属于自己的处事原则，不再依附他人观念，学会为自己的人生负责，主动规划生活、正视问题、承担后果，不再被动等待，而是主动掌控自己的日常与选择。第六层是个人主义阶段，慢慢明白每个人的想法都受成长环境影响，不再固执己见、不再偏激极端，懂得包容不同观点，不再强行说服别人，也不会被别人轻易左右，内心变得温和又清醒。第七层是策略家阶段，能够跳出自身看待问题，站在全局、系统层面思考事情，看清自己的偏见与局限，懂得权衡利弊、长远布局，不被眼前得失困住，做事更有格局、更有远见。第八层是建构认知阶段，明白所有观念、标签、自我认知都只是人生工具，不会被身份束缚、不被固有思维捆绑，灵活变通、随心调整，不钻牛角尖，不被执念消耗。第九层是合一阶段，内心与生活完全契合，做事从容松弛，工作与生活互不内耗，活在当下、坦然自在，不再纠结得失，拥有真正通透自在的人生。</p>
+
+    <p>现实里绝大多数人，都停留在第四到第八层级之间反复徘徊，一辈子难以向上跨越。我们总是抱怨生活不如意、目标难实现、想要的幸福遥不可及，本质并不是命运不公，而是自身心智层级太低，根本撑不起自己想要的人生。低级心智只会带来短视、冲动、逃避、跟风、内耗，遇到一点困难就放弃，遇到质疑就动摇，遇到未知就恐惧，明明心怀期待，却一次次做出错误选择。想要变好，只靠拼命行动远远不够，行动只是外在努力，心智才是内在根基，地基不够高，再华丽的人生高楼都无法稳固。</p>
+
+    <p>高级心智从来不是否定、抛弃低级的内心状态，而是包容所有过往，把本能、情绪、从众心理都变成自己可用的能力。心智成熟的人，依然会有情绪，但不会被情绪左右；依然懂得自保，但不会自私狭隘；依然融入群体，但不会盲目从众。他们可以在需要的时候专注拼搏、严格自律，也可以在疲惫的时候松弛接纳、放过自己，拥有人生选择权，而不是被本能、情绪、他人眼光推着走。低级心智的人，永远被外界牵着走，别人说好就跟风，别人反对就退缩，害怕改变、害怕未知、害怕与众不同，困在固有认知里反复内耗。而心智升级之后，人看待事情的角度会彻底改变，面对压力不焦虑，面对挫折不崩溃，面对选择不犹豫，面对未知不恐惧。</p>
+
+    <p>心智层级不够，再完美的目标都无法落地，再强烈的渴望都无法实现。一个跟风从众、不敢独立思考的人，永远做不成属于自己的事业；一个情绪化冲动行事的人，永远经营不好长久的人生；一个只会自我保护、害怕承担风险的人，永远抓不住成长机会。很多人不断更换目标、不断努力坚持，却始终没有进步，就是因为心智没有升级，认知没有改变，用老旧的思维，去过全新的人生，自然处处碰壁。人生所有瓶颈，说到底都是认知瓶颈，所有上限，都是心智上限。</p>
+
+    <p>真正长久的人生蜕变，从来不是强行改变行为，而是默默升级内在心智。不用急着逼自己自律，不用急着逼迫自己达成结果，先慢慢提升认知、拓宽格局、摆正心态，看懂人性、看懂自己、看懂生活规律。当你的心智越来越成熟，看待世界越来越通透，做事自然从容坚定，选择自然清醒正确，坚持不再痛苦，改变不再艰难，渴望自然落地。心智向上一步，人生开阔一大截，低级心智困于眼前琐事，高级心智着眼长远人生，不断打磨内心、提升心智层次，才是人一生最值得做的投资，也是通往理想生活唯一持久、稳定、不会失效的道路。人的一生，外在财富会消失，机遇会流逝，唯有不断升级的心智，会伴随一辈子，撑起你所有想要的生活，让你从容走过所有风雨，活出自在圆满的人生。</p>
+
+    <div class="tip-box">
+        <h3>今日深度挖掘（必须完成）</h3>
+        <p>1. 诚实地评估自己：你目前处在哪个心智层级？</p>
+        <textarea class="dig-input" id="dig1" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>2. 写出限制你最久的3种底层心智模式（情绪化、逃避、从众等）。</p>
+        <textarea class="dig-input" id="dig2" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>3. 你向往的高阶心智状态是什么样子？</p>
+        <textarea class="dig-input" id="dig3" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>4. 为了升级心智，你愿意放弃哪些旧有思维与习惯？</p>
+        <textarea class="dig-input" id="dig4" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>5. 写下一句心智升级宣言：我愿意升级内在，活出更高版本的自己。</p>
+        <textarea class="dig-input" id="dig5" placeholder="请在这里输入你的答案..."></textarea>
+    </div>
+
+    <div class="closing-note">
+        你不需要立刻变得完美，只需要每天向上成长一点点。<br>
+        明天，我们将进入7天旅程的最后一站：终极蜕变。
+    </div>
+</div>
+
+<div class="lock-note" id="unlockTip">明日内容将在 凌晨0点 自动解锁｜每日0点更新</div>
+
+<div class="footer">
+    <div class="footer-brand"><span>Y</span><span>o</span><span>u</span> <span>捻</span><span>光</span></div>
+    <div class="footer-date" id="footerDate"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const audio = document.getElementById('audio');
+const toggleBtn = document.getElementById('toggleBtn');
+const icon = document.getElementById('icon');
+const progress = document.getElementById('progress');
+const current = document.getElementById('current');
+const total = document.getElementById('total');
+const progressBar = document.getElementById('progressBar');
+
+const playSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>`;
+const pauseSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"></path></svg>`;
+
+function fmt(t) {
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+}
+
+audio.addEventListener('loadedmetadata', () => {
+    total.innerText = fmt(audio.duration);
+});
+
+toggleBtn.addEventListener('click', () => {
+    if (audio.paused) {
+        audio.play();
+        icon.innerHTML = pauseSvg;
+    } else {
+        audio.pause();
+        icon.innerHTML = playSvg;
+    }
+});
+
+audio.addEventListener('timeupdate', () => {
+    current.innerText = fmt(audio.currentTime);
+    progress.style.width = (audio.currentTime / audio.duration) * 100 + '%';
+});
+
+let isDragging = false;
+function seekToPosition(e) {
+    e.preventDefault();
+    const rect = progressBar.getBoundingClientRect();
+    const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+    const percent = (clientX - rect.left) / rect.width;
+    const seekTime = audio.duration * Math.max(0, Math.min(1, percent));
+    
+    audio.currentTime = seekTime;
+    progress.style.width = (seekTime / audio.duration) * 100 + '%';
+    current.innerText = fmt(seekTime);
+}
+
+progressBar.addEventListener('mousedown', (e) => { isDragging = true; seekToPosition(e); });
+document.addEventListener('mousemove', (e) => { if(isDragging) seekToPosition(e); });
+document.addEventListener('mouseup', () => { isDragging = false; });
+
+progressBar.addEventListener('touchstart', (e) => { isDragging = true; seekToPosition(e); });
+document.addEventListener('touchmove', (e) => { if(isDragging) seekToPosition(e); });
+document.addEventListener('touchend', () => { isDragging = false; });
+
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let w = innerWidth, h = innerHeight;
+canvas.width = w; canvas.height = h;
+class Particle{
+  constructor(){
+    this.x=Math.random()*w;
+    this.y=Math.random()*h;
+    this.s=Math.random()*1.5+0.3;
+    this.vx=(Math.random()-0.5)*0.3;
+    this.vy=(Math.random()-0.5)*0.3;
+    this.o=Math.random()*0.4+0.1;
+    this.hue = Math.random() > 0.5 ? 220 + Math.random()*20 : 90 + Math.random()*20;
+  }
+  update(){
+    this.x+=this.vx;
+    this.y+=this.vy;
+    if(this.x<0||this.x>w)this.vx*=-1;
+    if(this.y<0||this.y>h)this.vy*=-1;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.s,0,Math.PI*2);
+    ctx.fillStyle=`hsla(${this.hue}, 90%, 65%, ${this.o})`;
+    ctx.fill();
+  }
+}
+const particles=Array.from({length:80},()=>new Particle());
+function anim(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(anim);
+}
+anim();
+
+const week = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const now = new Date();
+const dayName = week[now.getDay()];
+const monthName = months[now.getMonth()];
+const dateStr = `${monthName} ${now.getDate()}, ${now.getFullYear()} · ${dayName}`;
+document.getElementById('footerDate').innerText = dateStr;
+
+function updateUnlockTimer() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const diff = midnight - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    let timeText = h > 0 ? `${h} 小时 ${m} 分钟` : `${m} 分钟`;
+    document.getElementById('unlockTip').innerText = `明日内容将在 ${timeText} 后自动解锁｜每日 0 点更新`;
+}
+updateUnlockTimer();
+setInterval(updateUnlockTimer, 60000);
+
+const storageKey = "day6_dig_data";
+function loadDigData() {
+    const saved = localStorage.getItem(storageKey);
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    document.getElementById('dig1').value = data.q1 || '';
+    document.getElementById('dig2').value = data.q2 || '';
+    document.getElementById('dig3').value = data.q3 || '';
+    document.getElementById('dig4').value = data.q4 || '';
+    document.getElementById('dig5').value = data.q5 || '';
+}
+function saveDigData() {
+    const data = {
+        q1: document.getElementById('dig1').value,
+        q2: document.getElementById('dig2').value,
+        q3: document.getElementById('dig3').value,
+        q4: document.getElementById('dig4').value,
+        q5: document.getElementById('dig5').value
+    };
+    localStorage.setItem(storageKey, JSON.stringify(data));
+}
+document.querySelectorAll('.dig-input').forEach(input => {
+    input.addEventListener('input', saveDigData);
+});
+window.addEventListener('DOMContentLoaded', loadDigData);
+</script>
+<script>
+(function(){
+var n=performance.getEntriesByType('navigation')[0];
+if(n&&n.type==='back_forward') document.body.classList.add('no-page-anim');
+var pn=localStorage.getItem('playerName');if(pn)document.getElementById('personalTag').innerText=pn+' 的成长之旅';
+var s1=localStorage.getItem('startDate'),jd=6;
+if(s1){var st=new Date(parseInt(s1));st.setHours(0,0,0,0);var n2=new Date();n2.setHours(0,0,0,0);jd=Math.min(Math.floor((n2-st)/86400000)+1,7);}
+var dp=document.getElementById('dayProgress');
+if(!dp){dp=document.createElement('div');dp.id='dayProgress';dp.className='day-progress';var h1=document.querySelector('header h1');if(h1)h1.parentNode.insertBefore(dp,h1);}
+if(dp)dp.innerText='你的旅程 · 第 '+jd+'/7 天';
+var bb=document.querySelector('.back-btn');if(bb){var m=bb.getAttribute('onclick');if(m){var u=m.match(/location\.href='([^']+)'/);if(u){bb.removeAttribute('onclick');bb.addEventListener('click',function(e){e.preventDefault();location.href=u[1]});}}}
+})();
+</script>
+</body>
+</html>

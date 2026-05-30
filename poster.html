@@ -1,0 +1,934 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>7天重塑人生 · 专属纪念海报</title>
+<link rel="preload" as="image" href="图片6.png" fetchpriority="high">
+<link rel="preload" as="image" href="wanxia.png" fetchpriority="high">
+<link rel="preload" as="image" href="jiguangxingkong.png" fetchpriority="high">
+<link rel="preload" as="image" href="xueshanxingkong.png" fetchpriority="high">
+	<link rel="preload" as="image" href="nasa.png" fetchpriority="high">
+<meta name="view-transition" content="same-origin">
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --text: #e8e8f0;
+            --text-sub: #a0a0b0;
+            --cyan: #00f5d4;
+            --blue: #0099ff;
+            --gradient: linear-gradient(90deg, #00f5d4, #0099ff, #00f5d4);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a14;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: var(--text);
+            background-image: url('nasa.png');
+            background-size: cover;
+            background-position: center;
+            /* background-attachment: fixed; removed for mobile performance */
+        }
+        .page-bg {
+            position: fixed; inset:0; z-index:-2;
+            background: rgba(10,10,20,0.3);
+        }
+        .scroll {
+            position:fixed; inset:0;
+            overflow-y:auto; overflow-x:hidden;
+            padding: 30px 24px 100px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position:relative; z-index:1;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+            background: var(--gradient);
+            background-size: 300% 100%;
+            animation: flow 6s linear infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        @keyframes flow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+        .subtitle {
+            color: var(--text-sub);
+            font-size: 15px;
+            margin-bottom: 40px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .tab {
+            padding: 10px 20px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-sub);
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab.active {
+            background: var(--gradient);
+            color: #000;
+            font-weight: 500;
+        }
+        .canvas-wrapper {
+            width: 100%;
+            max-width: 380px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 153, 255, 0.2);
+            background: #fff;
+        }
+        #posterCanvas {
+            display: block;
+            width: 100%;
+        }
+        .save-btn {
+            margin-top: 28px;
+            padding: 12px 36px;
+            border-radius: 100px;
+            background: var(--gradient);
+            background-size: 300% 100%;
+            animation: flow 6s linear infinite;
+            color: #000;
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .save-btn:active {
+            transform: scale(0.96);
+        }
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+        }
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+        #date {
+            color: var(--text-sub);
+            font-size: 13px;
+        }
+        .scroll::-webkit-scrollbar { width: 4px; }
+        .scroll::-webkit-scrollbar-track { background: transparent; }
+        .scroll::-webkit-scrollbar-thumb { background: #0099ff55; border-radius: 10px; }
+        .scroll::-webkit-scrollbar-thumb:hover { background: #0099ff88; }
+        /* === Enhanced Interactions === */
+        .scroll { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+        .tab { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+        .tab:hover:not(.active) { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: #fff; transform: translateY(-2px); }
+        .tab:active { transform: scale(0.95); }
+        .tab:focus-visible { outline: 2px solid #00f5d4; outline-offset: 2px; }
+        .save-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); will-change: transform; }
+        .save-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,153,255,0.4); filter: brightness(1.1); }
+        .save-btn:focus-visible { outline: 2px solid #00f5d4; outline-offset: 2px; }
+        .canvas-wrapper { transition: box-shadow 0.3s ease; }
+        .canvas-wrapper:hover { box-shadow: 0 12px 40px rgba(0,153,255,0.3); }
+        .title { will-change: transform; }
+        .brand { will-change: transform; }
+.back-btn {
+    position: fixed;
+    top: 24px; left:20px;
+    width:44px; height:44px;
+    border-radius:50%;
+    background: rgba(20,20,35,0.7);
+    border:1px solid rgba(255,255,255,0.1);
+    color:#fff;
+    display:grid; place-items:center;
+    cursor:pointer;
+    z-index:999;
+    transition: all 0.3s;
+}
+.back-btn:hover { border-color: #00f5d4; color: #00f5d4; }
+.back-btn:active { transform: scale(0.95); }
+body { animation: pageIn 0.1s ease; will-change: transform, opacity; }
+body.no-page-anim { animation: none !important; }
+@keyframes pageIn { from { opacity: 0.7; transform: translate3d(15px,0,0); } }
+    </style>
+</head>
+<body style="background-color:#0a0a14;">
+<button class="back-btn" onclick="location.href='hall.html'" aria-label="返回成长大厅">←</button>
+    <div class="page-bg"></div>
+    <div class="scroll">
+        <div class="container">
+            <div class="title">7天重塑人生 · 专属纪念海报</div>
+            <div class="subtitle">
+                七天蜕变，打破旧我<br>
+               重塑新生，遇见更好的自己
+            </div>
+            <div class="tab-bar">
+                <div class="tab active" data-id="1">Poster One</div>
+                <div class="tab" data-id="2">Poster Two</div>
+                <div class="tab" data-id="3">Poster Three</div>
+                <div class="tab" data-id="4">Poster Four</div>
+            </div>
+            <div class="canvas-wrapper">
+                <div id="tabLoading" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:14px;letter-spacing:2px;z-index:10;">加载中...</div>
+                <canvas id="posterCanvas"></canvas>
+            </div>
+            <button class="save-btn" id="saveBtn" aria-label="保存海报图片">保存海报，传递美好</button>
+            <div class="footer">
+                <div class="brand">You 捻光</div>
+                <div id="date"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('posterCanvas');
+        const mainCtx = canvas.getContext('2d');
+        let ctx = mainCtx;
+        const tabs = document.querySelectorAll('.tab');
+        const saveBtn = document.getElementById('saveBtn');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = 1440 * dpr;
+        const height = 2160 * dpr;
+        canvas.width = width;
+        canvas.height = height;
+        mainCtx.imageSmoothingEnabled = true;
+        mainCtx.imageSmoothingQuality = 'high';
+
+        const posterCache = {};
+        let currentPoster = 1;
+
+        function showCached(id) {
+            if (posterCache[id]) {
+                mainCtx.clearRect(0, 0, width, height);
+                mainCtx.drawImage(posterCache[id], 0, 0);
+                document.getElementById('tabLoading').style.display = 'none';
+            }
+        }
+
+        function startOffscreen() {
+            const off = document.createElement('canvas');
+            off.width = width; off.height = height;
+            const octx = off.getContext('2d');
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = 'high';
+            octx.translate(0.5, 0.5);
+            ctx = octx;
+            return off;
+        }
+
+        function finishOffscreen(off, id) {
+            posterCache[id] = off;
+            ctx = mainCtx;
+            if (id === currentPoster) showCached(id);
+        }
+        function getUserName() {
+            try { return localStorage.getItem('playerName') || '重塑者'; } 
+            catch (e) { return '重塑者'; }
+        }
+        function showDate() {
+            const date = new Date();
+            const opt = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date').innerText = date.toLocaleDateString('en-US', opt);
+        }
+        let userName = getUserName();
+
+        // 预加载所有海报图片到内存
+        const posterImages = {
+            1: 'wanxia.png',
+            2: 'jiguangxingkong.png',
+            3: 'xueshanxingkong.png',
+            4: '图片6.png'
+        };
+        const preloaded = {};
+        let loadedCount = 0;
+        Object.entries(posterImages).forEach(([id, src]) => {
+            const img = new Image();
+            img.onload = () => {
+                loadedCount++;
+                preloaded[id] = img;
+                if (loadedCount === 1) drawPoster(1);
+            };
+            img.onerror = () => { loadedCount++; };
+            img.src = src;
+        });
+
+        function drawPoster(id) {
+            if (posterCache[id]) { showCached(id); return; }
+            const off = startOffscreen();
+            const img = preloaded[id] || new Image();
+            
+            if (id === 1) {
+                // ===== 海报1：青绿极简 · 现代科技风 — 深薄荷绿白 =====
+                img.src = 'wanxia.png';
+                img.onload = function () {
+                    // 深青绿背景
+                    ctx.fillStyle = '#004d40';
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 顶部微光
+                    var glow1 = ctx.createRadialGradient(width*0.7, height*0.05, 0, width*0.7, height*0.05, height*0.7);
+                    glow1.addColorStop(0, 'rgba(0,150,136,0.3)');
+                    glow1.addColorStop(0.4, 'rgba(0,150,136,0.08)');
+                    glow1.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = glow1;
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 底部微光
+                    var glow1b = ctx.createRadialGradient(width*0.25, height*0.8, 0, width*0.25, height*0.8, height*0.5);
+                    glow1b.addColorStop(0, 'rgba(0,137,123,0.1)');
+                    glow1b.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = glow1b;
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 顶部左侧品牌标识
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `${22*dpr}px 'Georgia', serif`;
+                    ctx.fillText('◆  YOU 捻光', 120*dpr, 100*dpr);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+                    ctx.lineWidth = 0.8*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, 115*dpr); ctx.lineTo(310*dpr, 115*dpr); ctx.stroke();
+
+                    // 右侧小标签
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.font = `${20*dpr}px 'Georgia', serif`;
+                    ctx.fillText('NO.01  /  REBIRTH', width-120*dpr, 100*dpr);
+
+                    // 主标题 — 超大白色 "蜕"
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${250*dpr}px 'Georgia', 'PingFang SC', 'SimSun', serif`;
+                    ctx.fillText('蜕', 120*dpr, 400*dpr);
+
+                    // 副标题 — 白色加粗
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${38*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('放下执念 · 与自己和解释怀', 120*dpr, 465*dpr);
+
+                    // 英文副标 — 浅灰
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.font = `italic ${26*dpr}px 'Georgia', serif`;
+                    ctx.fillText('A journey of letting go and becoming', 120*dpr, 515*dpr);
+
+                    // 关键词行 — 浅灰
+                    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+                    ctx.font = `${24*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('觉察  |  接纳  |  行动  |  坚持  |  突破  |  成长  |  蜕变', 120*dpr, 565*dpr);
+
+                    // 主图 — 左对齐，细白边框
+                    var iw1 = 880*dpr, ih1 = 540*dpr;
+                    var ix1 = 120*dpr, iy1 = 620*dpr;
+                    ctx.drawImage(img, ix1, iy1, iw1, ih1);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+                    ctx.lineWidth = 1*dpr;
+                    ctx.strokeRect(ix1, iy1, iw1, ih1);
+
+                    // 数据模块 — 浅黄色数字 + 白色标签
+                    var dataY = 1230*dpr;
+                    ctx.fillStyle = '#ffd54f';
+                    ctx.font = `bold ${68*dpr}px 'Georgia', 'PingFang SC', serif`;
+                    ctx.fillText('7', 120*dpr, dataY);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `${34*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('天', 178*dpr, dataY);
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                    ctx.font = `${28*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('心智蜕变之旅', 230*dpr, dataY);
+                    // 右侧标签
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${26*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('重塑人生', width-120*dpr, dataY);
+
+                    // 装饰细线
+                    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                    ctx.lineWidth = 0.7*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, dataY+20*dpr); ctx.lineTo(width-120*dpr, dataY+20*dpr); ctx.stroke();
+
+                    // 金句
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `italic ${42*dpr}px 'Georgia', 'PingFang SC', serif`;
+                    ctx.fillText('“ 放下过去，才能拥抱更好的未来 ”', 120*dpr, 1350*dpr);
+
+                    // 七日寄语
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.font = `${36*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天仅仅是开始，余生皆是蜕变', 120*dpr, 1430*dpr);
+
+                    // 用户姓名
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${82*dpr}px 'PingFang SC','Microsoft YaHei',serif`;
+                    ctx.fillText(userName, 120*dpr, 1540*dpr);
+
+                    // 完成描述
+                    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                    ctx.font = `${32*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('已完成7天心智蜕变之旅', 120*dpr, 1605*dpr);
+
+                    // 标签
+                    ctx.fillStyle = 'rgba(255,255,255,0.32)';
+                    ctx.font = `${26*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天重塑人生  ·  蜕变新生', 120*dpr, 1660*dpr);
+
+                    // 底部英文引言
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.font = `italic ${30*dpr}px 'Georgia', serif`;
+                    ctx.fillText('“ The art of being yourself at your best. ”', 120*dpr, 1860*dpr);
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.font = `${26*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('与自己和解，是终身浪漫的开始', 120*dpr, 1910*dpr);
+
+                    // 底部分隔线
+                    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                    ctx.lineWidth = 0.7*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, 1955*dpr); ctx.lineTo(width-120*dpr, 1955*dpr); ctx.stroke();
+
+                    // 品牌居中
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.font = `${30*dpr}px 'Georgia', serif`;
+                    ctx.fillText('© You 捻光', width/2, 2010*dpr);
+                    finishOffscreen(off, 1);
+                };
+            }
+            else if (id === 2) {
+                // ===== 海报2：前卫几何风 — 巨大字符、圆形、星座点阵 =====
+                img.src = 'jiguangxingkong.png';
+                img.onload = function () {
+                    ctx.fillStyle = '#080e1a';
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 对角线极光光带
+                    var aurora = ctx.createLinearGradient(width*0.1, 0, width*0.9, height);
+                    aurora.addColorStop(0, 'rgba(0,210,180,0.07)');
+                    aurora.addColorStop(0.25, 'rgba(0,160,220,0.04)');
+                    aurora.addColorStop(0.5, 'rgba(100,20,200,0.06)');
+                    aurora.addColorStop(0.75, 'rgba(0,200,170,0.03)');
+                    aurora.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = aurora;
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 巨圆 — 装饰几何
+                    ctx.strokeStyle = 'rgba(0,245,212,0.12)';
+                    ctx.lineWidth = 1.5*dpr;
+                    ctx.beginPath(); ctx.arc(width*0.28, 290*dpr, 260*dpr, 0, Math.PI*2); ctx.stroke();
+                    ctx.strokeStyle = 'rgba(0,245,212,0.06)';
+                    ctx.lineWidth = 1*dpr;
+                    ctx.beginPath(); ctx.arc(width*0.28, 290*dpr, 310*dpr, 0, Math.PI*2); ctx.stroke();
+
+                    // 大字 "破" — 巨大、偏左、出血
+                    ctx.textAlign = 'left';
+                    var cyanGrad = ctx.createLinearGradient(width*0.05, 0, width*0.5, 0);
+                    cyanGrad.addColorStop(0, '#006070');
+                    cyanGrad.addColorStop(0.3, '#00d4b8');
+                    cyanGrad.addColorStop(0.55, '#f0fffe');
+                    cyanGrad.addColorStop(0.8, '#00d4b8');
+                    cyanGrad.addColorStop(1, '#006070');
+                    ctx.fillStyle = cyanGrad;
+                    ctx.font = `bold ${300*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('破', 40*dpr, 380*dpr);
+
+                    // 顶部右区信息
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#00f5d4';
+                    ctx.font = `${26*dpr}px 'Georgia', serif`;
+                    ctx.fillText('7 DAYS  REBIRTH  PROGRAM', width-120*dpr, 120*dpr);
+                    ctx.fillStyle = 'rgba(0,245,212,0.4)';
+                    ctx.font = `${22*dpr}px 'Georgia', serif`;
+                    ctx.fillText('BREAK  ·  RISE  ·  SHINE', width-120*dpr, 155*dpr);
+
+                    // 副标题 — 右对齐
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#00e5c0';
+                    ctx.font = `${34*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('冲破黑暗 · 光芒万丈', width-120*dpr, 460*dpr);
+
+                    // 关键词 — 右对齐，小号
+                    ctx.fillStyle = '#55bbcc';
+                    ctx.font = `${27*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('破局  |  觉醒  |  自律  |  专注  |  勇气  |  光芒  |  新生', width-120*dpr, 510*dpr);
+
+                    // 星座点阵连接线 — 散布装饰
+                    ctx.fillStyle = 'rgba(0,245,212,0.5)';
+                    var dots = [[120*dpr,580*dpr],[200*dpr,560*dpr],[280*dpr,590*dpr],[200*dpr,630*dpr],[320*dpr,555*dpr]];
+                    dots.forEach(function(d) { ctx.beginPath(); ctx.arc(d[0], d[1], 2.5*dpr, 0, Math.PI*2); ctx.fill(); });
+                    ctx.strokeStyle = 'rgba(0,245,212,0.15)';
+                    ctx.lineWidth = 0.6*dpr;
+                    ctx.beginPath(); ctx.moveTo(dots[0][0],dots[0][1]); ctx.lineTo(dots[1][0],dots[1][1]); ctx.lineTo(dots[2][0],dots[2][1]); ctx.lineTo(dots[3][0],dots[3][1]); ctx.lineTo(dots[4][0],dots[4][1]); ctx.stroke();
+
+                    // 主图 — 偏移右侧，只加左+下边框
+                    var iw2 = 860*dpr, ih2 = 540*dpr;
+                    var ix2 = (width-iw2)/2 + 20*dpr, iy2 = 560*dpr;
+                    ctx.drawImage(img, ix2, iy2, iw2, ih2);
+                    // 左侧粗线
+                    ctx.fillStyle = '#00f5d4';
+                    ctx.fillRect(ix2-8*dpr, iy2, 4*dpr, ih2);
+                    // 底部粗线
+                    ctx.fillRect(ix2-8*dpr, iy2+ih2, iw2+12*dpr, 4*dpr);
+                    // 左上角方块
+                    ctx.fillRect(ix2-8*dpr, iy2-8*dpr, 20*dpr, 20*dpr);
+
+                    // 金句 — 居中粗体
+                    ctx.fillStyle = '#00f5d4';
+                    ctx.textAlign = 'center';
+                    ctx.font = `bold ${46*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('熬过至暗，你终将光芒万丈', width/2, 1220*dpr);
+                    // 分隔：三点横排
+                    ctx.fillStyle = 'rgba(0,245,212,0.5)';
+                    [width/2-30*dpr, width/2, width/2+30*dpr].forEach(function(x) {
+                        ctx.beginPath(); ctx.arc(x, 1245*dpr, 3*dpr, 0, Math.PI*2); ctx.fill();
+                    });
+
+                    // 七日寄语
+                    ctx.fillStyle = 'rgba(0,245,212,0.75)';
+                    ctx.font = `${36*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天仅仅是开始，一生都在向光而行', width/2, 1310*dpr);
+
+                    // 用户区 — 居中
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${84*dpr}px 'PingFang SC','Microsoft YaHei',serif`;
+                    ctx.fillText(userName, width/2, 1420*dpr);
+                    ctx.fillStyle = '#00e5c0';
+                    ctx.font = `${33*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('已完成7天心智蜕变之旅', width/2, 1490*dpr);
+                    ctx.fillStyle = '#55bbcc';
+                    ctx.font = `${30*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天重塑人生  ·  闪耀新生', width/2, 1550*dpr);
+
+                    // 底部装饰：星座点阵
+                    var bdots = [[width-200*dpr,1760*dpr],[width-160*dpr,1790*dpr],[width-240*dpr,1810*dpr],[width-180*dpr,1840*dpr],[width-220*dpr,1830*dpr]];
+                    bdots.forEach(function(d) { ctx.beginPath(); ctx.arc(d[0], d[1], 2*dpr, 0, Math.PI*2); ctx.fill(); });
+                    ctx.strokeStyle = 'rgba(0,245,212,0.12)';
+                    ctx.lineWidth = 0.5*dpr;
+                    ctx.beginPath(); ctx.moveTo(bdots[0][0],bdots[0][1]); ctx.lineTo(bdots[1][0],bdots[1][1]); ctx.lineTo(bdots[2][0],bdots[2][1]); ctx.lineTo(bdots[3][0],bdots[3][1]); ctx.lineTo(bdots[4][0],bdots[4][1]); ctx.stroke();
+
+                    // 底部文字
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#00f5d4';
+                    ctx.font = `italic ${32*dpr}px 'Georgia', serif`;
+                    ctx.fillText('" Stars can\'t shine without darkness. "', 120*dpr, 1830*dpr);
+                    ctx.fillStyle = 'rgba(150,220,220,0.5)';
+                    ctx.font = `${27*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('没有黑暗，星光何以为耀', 120*dpr, 1875*dpr);
+
+                    // 底部分隔线
+                    ctx.strokeStyle = 'rgba(0,245,212,0.2)';
+                    ctx.lineWidth = 0.8*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, 1920*dpr); ctx.lineTo(width-120*dpr, 1920*dpr); ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#00f5d4';
+                    ctx.font = `${34*dpr}px 'Georgia', serif`;
+                    ctx.fillText('© You 捻光', width/2, 1980*dpr);
+                    finishOffscreen(off, 2);
+                };
+            }
+            else if (id === 3) {
+                // ===== 海报3：黑金觉醒 · 先锋杂志风 — 黑底黄字红点 =====
+                img.src = 'xueshanxingkong.png';
+                img.onload = function () {
+                    // 纯黑背景
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 中心微光
+                    var glow3 = ctx.createRadialGradient(width/2, height*0.35, 0, width/2, height*0.35, height*0.8);
+                    glow3.addColorStop(0, 'rgba(255,214,0,0.05)');
+                    glow3.addColorStop(0.5, 'rgba(255,214,0,0.01)');
+                    glow3.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = glow3;
+                    ctx.fillRect(0, 0, width, height);
+
+                    // 顶部左侧品牌 — 黄色
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#ffd600';
+                    ctx.font = `${22*dpr}px 'Georgia', serif`;
+                    ctx.fillText('◆  YOU 捻光', 120*dpr, 95*dpr);
+
+                    // 黄色通栏分割线
+                    ctx.strokeStyle = '#ffd600';
+                    ctx.lineWidth = 2*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, 112*dpr); ctx.lineTo(width-120*dpr, 112*dpr); ctx.stroke();
+
+                    // VOL 信息 — 白色小字
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.font = `${20*dpr}px 'Georgia', serif`;
+                    ctx.fillText('VOL.01 — 2026.05', 120*dpr, 145*dpr);
+
+                    // 主标题 — 黄白撞色："新"黄 + "生"白
+                    ctx.fillStyle = '#ffd600';
+                    ctx.font = `bold ${200*dpr}px 'PingFang SC','Microsoft YaHei','SimHei',sans-serif`;
+                    ctx.fillText('新', 120*dpr, 375*dpr);
+                    var m = ctx.measureText('新');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText('生', 120*dpr + m.width + 10*dpr, 375*dpr);
+
+                    // 副标题 — 红色竖线 + 白色文字
+                    ctx.strokeStyle = '#ff1744';
+                    ctx.lineWidth = 4*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, 410*dpr); ctx.lineTo(120*dpr, 442*dpr); ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${34*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('心有山海 · 静候花开', 145*dpr, 440*dpr);
+
+                    // 核心数据 — 巨大黄色 "100%"
+                    ctx.fillStyle = '#ffd600';
+                    ctx.font = `bold ${150*dpr}px 'Georgia', 'PingFang SC', sans-serif`;
+                    ctx.fillText('100%', 120*dpr, 620*dpr);
+                    // 数据说明 — 白色
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `${30*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('蜕变达成 · 全新自我', 120*dpr, 670*dpr);
+
+                    // 主图 — 左对齐，黄色上边框
+                    var iw3 = 840*dpr, ih3 = 480*dpr;
+                    var ix3 = 120*dpr, iy3 = 740*dpr;
+                    ctx.drawImage(img, ix3, iy3, iw3, ih3);
+                    // 图片上方黄色粗线
+                    ctx.fillStyle = '#ffd600';
+                    ctx.fillRect(ix3, iy3-4*dpr, iw3, 4*dpr);
+                    // 图片细白边框
+                    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+                    ctx.lineWidth = 1*dpr;
+                    ctx.strokeRect(ix3, iy3, iw3, ih3);
+
+                    // 红色圆点列表 — 关键词
+                    var listY = 1285*dpr;
+                    var listSpacing = 44*dpr;
+                    var listItems = [
+                        '静心 · 向内探索',
+                        '沉淀 · 厚积薄发',
+                        '思考 · 破局重生',
+                        '扎根 · 持续生长',
+                        '新生 · 光芒万丈'
+                    ];
+                    listItems.forEach(function(item, i) {
+                        var ly = listY + i * listSpacing;
+                        ctx.fillStyle = '#ff1744';
+                        ctx.beginPath(); ctx.arc(120*dpr, ly - 7*dpr, 5.5*dpr, 0, Math.PI*2); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = `${29*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                        ctx.fillText(item, 148*dpr, ly);
+                    });
+
+                    // 金句 — 黄色粗体
+                    var quoteY = listY + listItems.length * listSpacing + 50*dpr;
+                    ctx.fillStyle = '#ffd600';
+                    ctx.font = `bold ${38*dpr}px 'PingFang SC','Microsoft YaHei',serif`;
+                    ctx.fillText('心有山海，静候花开，重塑自我', 120*dpr, quoteY);
+
+                    // 七日寄语
+                    ctx.fillStyle = 'rgba(255,214,0,0.75)';
+                    ctx.font = `${36*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天仅仅是开始，重塑从未止步', 120*dpr, quoteY + 60*dpr);
+
+                    // 用户姓名 — 白色大字
+                    var infoBase = quoteY + 160*dpr;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${78*dpr}px 'PingFang SC','Microsoft YaHei',serif`;
+                    ctx.fillText(userName, 120*dpr, infoBase);
+
+                    // 完成描述
+                    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                    ctx.font = `${29*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('已完成7天心智蜕变之旅', 120*dpr, infoBase + 60*dpr);
+
+                    // 标签
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.font = `${23*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天重塑人生  ·  黑金觉醒', 120*dpr, infoBase + 100*dpr);
+
+                    // 底部英文引言
+                    var bottomBase = infoBase + 170*dpr;
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.font = `italic ${28*dpr}px 'Georgia', serif`;
+                    ctx.fillText('" Silence is the language of the soul. "', 120*dpr, bottomBase);
+
+                    // 中文副引
+                    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                    ctx.font = `${24*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('慢慢来，反而会更快', 120*dpr, bottomBase + 38*dpr);
+
+                    // 底部分隔线
+                    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                    ctx.lineWidth = 0.7*dpr;
+                    ctx.beginPath(); ctx.moveTo(120*dpr, bottomBase + 80*dpr); ctx.lineTo(width-120*dpr, bottomBase + 80*dpr); ctx.stroke();
+
+                    // 品牌 — 左对齐
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.font = `${28*dpr}px 'Georgia', serif`;
+                    ctx.fillText('© You 捻光', 120*dpr, bottomBase + 130*dpr);
+                    finishOffscreen(off, 3);
+                };
+            }
+            else if (id === 4) {
+                // ========== 海报4：黑金 · 曜光璀璨 奢华 editorial 风 ==========
+                img.src = '图片6.png';
+                img.onload = function () {
+                    // --- 底色：深黑 ---
+                    ctx.fillStyle = '#0c0c0c';
+                    ctx.fillRect(0, 0, width, height);
+
+                    // --- 中心微光辐射 ---
+                    const glow = ctx.createRadialGradient(width/2, height*0.45, 0, width/2, height*0.45, height*0.75);
+                    glow.addColorStop(0, 'rgba(200,170,100,0.06)');
+                    glow.addColorStop(0.4, 'rgba(200,170,100,0.02)');
+                    glow.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = glow;
+                    ctx.fillRect(0, 0, width, height);
+
+                    // --- 顶部装饰：双金线 ---
+                    ctx.strokeStyle = 'rgba(191,155,85,0.45)';
+                    ctx.lineWidth = 1.5 * dpr;
+                    ctx.beginPath(); ctx.moveTo(140*dpr, 72*dpr); ctx.lineTo(width-140*dpr, 72*dpr); ctx.stroke();
+                    ctx.strokeStyle = 'rgba(191,155,85,0.18)';
+                    ctx.lineWidth = 0.8 * dpr;
+                    ctx.beginPath(); ctx.moveTo(140*dpr, 80*dpr); ctx.lineTo(width-140*dpr, 80*dpr); ctx.stroke();
+
+                    // --- 顶部左右角标 ---
+                    ctx.strokeStyle = 'rgba(191,155,85,0.5)';
+                    ctx.lineWidth = 2 * dpr;
+                    [140*dpr, width-140*dpr].forEach(cx => {
+                        ctx.beginPath(); ctx.moveTo(cx, 50*dpr); ctx.lineTo(cx, 90*dpr); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(cx-20*dpr, 72*dpr); ctx.lineTo(cx+20*dpr, 72*dpr); ctx.stroke();
+                    });
+
+                    // --- 顶部小标签 ---
+                    ctx.fillStyle = '#b8a068';
+                    ctx.font = `${28*dpr}px 'Georgia', serif`;
+                    ctx.textAlign = 'left';
+                    ctx.fillText('7  DAYS  REBIRTH  PLAN', 160*dpr, 140*dpr);
+
+                    // --- 装饰点 ---
+                    ctx.fillStyle = '#c9a96e';
+                    ctx.beginPath(); ctx.arc(160*dpr, 135*dpr, 3*dpr, 0, Math.PI*2); ctx.fill();
+
+                    // --- 英文副标 右对齐 ---
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = 'rgba(200,170,110,0.5)';
+                    ctx.font = `${24*dpr}px 'Georgia', serif`;
+                    ctx.fillText('AWAKEN  ·  SHINE  ·  BECOME', width-160*dpr, 140*dpr);
+
+                    // --- 主视觉大字 "曜" ---
+                    ctx.textAlign = 'center';
+                    const goldGrad = ctx.createLinearGradient(width/2-200*dpr, 0, width/2+200*dpr, 0);
+                    goldGrad.addColorStop(0, '#a0783c');
+                    goldGrad.addColorStop(0.3, '#e8d5a3');
+                    goldGrad.addColorStop(0.5, '#f5e6c8');
+                    goldGrad.addColorStop(0.7, '#e8d5a3');
+                    goldGrad.addColorStop(1, '#a0783c');
+                    ctx.fillStyle = goldGrad;
+                    ctx.font = `bold ${210*dpr}px 'PingFang SC','Microsoft YaHei',serif`;
+                    ctx.fillText('曜', width/2, 390*dpr);
+
+                    // --- 大字底部装饰线 ---
+                    ctx.strokeStyle = 'rgba(200,170,100,0.5)';
+                    ctx.lineWidth = 1.2 * dpr;
+                    ctx.beginPath(); ctx.moveTo(width/2-160*dpr, 410*dpr); ctx.lineTo(width/2+160*dpr, 410*dpr); ctx.stroke();
+
+                    // --- 主标题副文 ---
+                    ctx.fillStyle = '#c9a96e';
+                    ctx.font = `${38*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('向光而生 · 自成光芒', width/2, 470*dpr);
+
+                    // --- 7天关键词（横向排列 + 两侧装饰短线）---
+                    ctx.fillStyle = '#8a7a5a';
+                    ctx.font = `${30*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    const kw = '沉潜  |  破茧  |  淬炼  |  蓄力  |  绽放  |  闪耀  |  永恒';
+                    ctx.fillText(kw, width/2, 530*dpr);
+                    ctx.strokeStyle = 'rgba(180,150,100,0.3)';
+                    ctx.lineWidth = 1*dpr;
+                    ctx.beginPath(); ctx.moveTo(width/2-420*dpr, 524*dpr); ctx.lineTo(width/2-340*dpr, 524*dpr); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(width/2+340*dpr, 524*dpr); ctx.lineTo(width/2+420*dpr, 524*dpr); ctx.stroke();
+
+                    // --- 主图区域：双层边框 + 四角装饰 ---
+                    const frameW = 880*dpr, frameH = 560*dpr;
+                    const imgX = (width-frameW)/2, imgY = 570*dpr;
+
+                    // 按图片原始比例计算绘制尺寸
+                    const imgRatio = img.naturalWidth / img.naturalHeight;
+                    const frameRatio = frameW / frameH;
+                    let drawW, drawH;
+                    if (imgRatio > frameRatio) {
+                        drawW = frameW;
+                        drawH = frameW / imgRatio;
+                    } else {
+                        drawH = frameH;
+                        drawW = frameH * imgRatio;
+                    }
+                    const drawX = imgX + (frameW - drawW) / 2;
+                    const drawY = imgY + (frameH - drawH) / 2;
+
+                    // 外层阴影框
+                    ctx.fillStyle = 'rgba(200,165,100,0.06)';
+                    ctx.fillRect(imgX-20*dpr, imgY-20*dpr, frameW+40*dpr, frameH+40*dpr);
+
+                    // 外框金线
+                    ctx.strokeStyle = 'rgba(191,155,85,0.35)';
+                    ctx.lineWidth = 1.5*dpr;
+                    ctx.strokeRect(imgX-16*dpr, imgY-16*dpr, frameW+32*dpr, frameH+32*dpr);
+
+                    // 内框金线
+                    ctx.strokeStyle = 'rgba(191,155,85,0.55)';
+                    ctx.lineWidth = 2*dpr;
+                    ctx.strokeRect(imgX-6*dpr, imgY-6*dpr, frameW+12*dpr, frameH+12*dpr);
+
+                    // 主图（保持原始比例居中绘制）
+                    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+                    // 图片四角 L 形装饰
+                    ctx.strokeStyle = '#c9a96e';
+                    ctx.lineWidth = 3*dpr;
+                    const L = 40*dpr;
+                    const corners = [
+                        [imgX-6*dpr, imgY-6*dpr, 1, 1],
+                        [imgX+frameW+6*dpr, imgY-6*dpr, -1, 1],
+                        [imgX-6*dpr, imgY+frameH+6*dpr, 1, -1],
+                        [imgX+frameW+6*dpr, imgY+frameH+6*dpr, -1, -1]
+                    ];
+                    corners.forEach(([cx, cy, dx, dy]) => {
+                        ctx.beginPath(); ctx.moveTo(cx, cy-dy*L); ctx.lineTo(cx, cy); ctx.lineTo(cx+dx*L, cy); ctx.stroke();
+                    });
+
+                    // --- 核心金句 ---
+                    ctx.fillStyle = '#d4b56c';
+                    ctx.textAlign = 'center';
+                    ctx.font = `bold ${48*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('你本就是光，只是忘了亮', width/2, 1260*dpr);
+
+                    // --- 金句下方装饰线 ---
+                    ctx.strokeStyle = 'rgba(200,170,110,0.4)';
+                    ctx.lineWidth = 1*dpr;
+                    ctx.beginPath(); ctx.moveTo(width/2-200*dpr, 1280*dpr); ctx.lineTo(width/2-60*dpr, 1280*dpr); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(width/2+60*dpr, 1280*dpr); ctx.lineTo(width/2+200*dpr, 1280*dpr); ctx.stroke();
+                    // 中间菱形
+                    ctx.fillStyle = '#c9a96e';
+                    ctx.beginPath(); ctx.moveTo(width/2, 1274*dpr); ctx.lineTo(width/2+8*dpr, 1280*dpr); ctx.lineTo(width/2, 1286*dpr); ctx.lineTo(width/2-8*dpr, 1280*dpr); ctx.closePath(); ctx.fill();
+
+                    // --- 七日寄语 ---
+                    ctx.fillStyle = 'rgba(212,181,108,0.8)';
+                    ctx.font = `${36*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天仅仅是开始，成长永不落幕', width/2, 1350*dpr);
+
+                    // --- 用户名 ---
+                    ctx.fillStyle = '#f0ead6';
+                    ctx.font = `bold ${88*dpr}px 'PingFang SC','Microsoft YaHei',serif`;
+                    ctx.fillText(userName, width/2, 1460*dpr);
+
+                    // --- 成就描述 ---
+                    ctx.fillStyle = '#b8a068';
+                    ctx.font = `${36*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('已完成7天心智蜕变之旅', width/2, 1530*dpr);
+
+                    // --- 标签行 ---
+                    ctx.fillStyle = '#8a7a5a';
+                    ctx.font = `${34*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('7天重塑人生  ·  曜光璀璨', width/2, 1600*dpr);
+
+                    // --- 底部装饰区 ---
+                    // 左侧竖线 + 励志语
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#c9a96e';
+                    ctx.font = `italic ${36*dpr}px 'Georgia', serif`;
+                    ctx.fillText('" The wound is where the light enters you. "', 160*dpr, 1800*dpr);
+
+                    ctx.fillStyle = 'rgba(180,150,110,0.6)';
+                    ctx.font = `${30*dpr}px 'PingFang SC','Microsoft YaHei',sans-serif`;
+                    ctx.fillText('伤口是光进入你内心的地方', 160*dpr, 1850*dpr);
+
+                    // 右侧装饰竖线
+                    ctx.strokeStyle = 'rgba(191,155,85,0.3)';
+                    ctx.lineWidth = 1*dpr;
+                    ctx.beginPath(); ctx.moveTo(width-160*dpr, 1770*dpr); ctx.lineTo(width-160*dpr, 1860*dpr); ctx.stroke();
+
+                    // --- 底部双金线 ---
+                    ctx.strokeStyle = 'rgba(191,155,85,0.18)';
+                    ctx.lineWidth = 0.8*dpr;
+                    ctx.beginPath(); ctx.moveTo(140*dpr, 1930*dpr); ctx.lineTo(width-140*dpr, 1930*dpr); ctx.stroke();
+                    ctx.strokeStyle = 'rgba(191,155,85,0.4)';
+                    ctx.lineWidth = 1.5*dpr;
+                    ctx.beginPath(); ctx.moveTo(140*dpr, 1938*dpr); ctx.lineTo(width-140*dpr, 1938*dpr); ctx.stroke();
+
+                    // --- 品牌 ---
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#c9a96e';
+                    ctx.font = `${36*dpr}px 'Georgia', serif`;
+                    ctx.fillText('© You 捻光', width/2, 2000*dpr);
+
+                    // --- 底部小装饰点 ---
+                    ctx.fillStyle = 'rgba(200,170,100,0.5)';
+                    ctx.beginPath(); ctx.arc(width/2, 2030*dpr, 3*dpr, 0, Math.PI*2); ctx.fill();
+                    finishOffscreen(off, 4);
+                };
+            }
+            img.onerror = function(){
+                ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+                ctx.fillStyle='#000';ctx.font=`60px sans-serif`;
+                ctx.textAlign='center';ctx.fillText('图片加载失败',width/2,height/2);
+            };
+            // 预加载已完成则立即绘制
+            if (img.complete && img.naturalWidth > 0 && img.onload) img.onload();
+        }
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentPoster = Number(tab.dataset.id);
+                if (posterCache[currentPoster]) {
+                    showCached(currentPoster);
+                } else {
+                    document.getElementById('tabLoading').style.display = 'block';
+                    drawPoster(currentPoster);
+                }
+            });
+        });
+        saveBtn.onclick = () => {
+            if (!posterCache[currentPoster]) return;
+            const tmp = document.createElement('canvas');
+            tmp.width = width; tmp.height = height;
+            tmp.getContext('2d').drawImage(posterCache[currentPoster], 0, 0);
+            const link = document.createElement('a');
+            link.download = `7天重塑人生-${userName}.png`;
+            link.href = tmp.toDataURL('image/png', 1.0);
+            link.click();
+        };
+        showDate();
+    </script>
+<script>
+(function(){
+var n=performance.getEntriesByType('navigation')[0];
+if(n&&n.type==='back_forward') document.body.classList.add('no-page-anim');
+var bb=document.querySelector('.back-btn');if(bb){var m=bb.getAttribute('onclick');if(m){var u=m.match(/location\.href='([^']+)'/);if(u){bb.removeAttribute('onclick');bb.addEventListener('click',function(e){e.preventDefault();location.href=u[1]});}}}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第7天｜终极蜕变 - 游戏人生</title>
+<link rel="preload" as="image" href="lieying.png" fetchpriority="high">
+<link rel="prefetch" as="image" href="lieying.png">
+<meta name="view-transition" content="same-origin">
+    <style>
+        :root {
+            --bg:#0a0a14;
+            --text:#e0e0e8;
+            --text-secondary:#a0a0b8;
+            --vibrant-blue: #0436FE;
+            --spring-bud: #B7F700;
+            --warm-yellow: #FFD760;
+            --sky-blue: #4FC3F7;
+            --transition:0.4s ease;
+        }
+        * {
+            margin:0; padding:0; box-sizing:border-box;
+            -webkit-font-smoothing:antialiased;
+        }
+        html, body {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a14;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: var(--text);
+            background-image: url('lieying.png');
+            background-size: cover;
+            background-position: center;
+            /* background-attachment: fixed; removed for mobile performance */
+        }
+        .page-bg {
+            position: fixed; inset:0; z-index:-2;
+            background: rgba(10,10,20,0.3);
+        }
+        #particleCanvas {
+            position:fixed; inset:0; z-index:-1;
+            pointer-events:none;
+        }
+        .scroll {
+            position:fixed; inset:0;
+            overflow-y:auto; overflow-x:hidden;
+            padding: 20px;
+        }
+        .container {
+            max-width: 720px;
+            margin: 60px auto;
+            position:relative; z-index:1;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tag {
+            color: var(--spring-bud);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        @keyframes letterBounce {
+            0% { transform: translateY(0) skew(-8deg); }
+            50% { transform: translateY(-6px) skew(-8deg); }
+            100% { transform: translateY(0) skew(-8deg); }
+        }
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            font-weight: 900;
+            margin-bottom: 12px;
+            display: inline-block;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        h1 span {
+            display: inline-block;
+            background: linear-gradient(90deg, #B7F700, #428DFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform: skew(-8deg);
+            animation: letterBounce 2.8s ease-in-out infinite alternate;
+        }
+        h1 span:nth-child(1) { animation-delay: 0s; }
+        h1 span:nth-child(2) { animation-delay: 0.15s; }
+        h1 span:nth-child(3) { animation-delay: 0.3s; }
+        h1 span:nth-child(4) { animation-delay: 0.45s; }
+        .personal-tag {
+            color: var(--spring-bud);
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            opacity: 0.85;
+        }
+        .day-progress {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        .audio-tip {
+            text-align: center;
+            color: var(--spring-bud);
+            font-size: 1rem;
+            margin: 20px 0 30px;
+            opacity: 0.9;
+        }
+        .player {
+            background: transparent;
+            padding: 0;
+            margin: 0 0 30px 0;
+            border: none;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .play-btn {
+            width: 38px;
+            height: 38px;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            color: var(--text);
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+            margin-top: -1px;
+        }
+        .play-btn:hover {
+            color: var(--spring-bud);
+            transform: scale(1.08);
+        }
+        .progress-bar {
+            flex:1;
+            height:6px;
+            background: rgba(255,255,255,0.1);
+            border-radius:99px;
+            overflow:hidden;
+            cursor:pointer;
+            position: relative;
+        }
+        .progress {
+            height:100%;
+            background: linear-gradient(90deg, var(--vibrant-blue), var(--spring-bud));
+            width:0%;
+            transition: width 0.05s linear;
+            position: absolute;
+            left:0; top:0;
+        }
+        .time-group {
+            display: flex;
+            gap:6px;
+            color:var(--text-secondary);
+            font-size:0.85rem;
+            min-width: 80px;
+            justify-content: flex-end;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .script-box {
+            margin: 40px 0 50px;
+        }
+        .script-title {
+            font-size: 1.1rem;
+            color: var(--spring-bud);
+            margin-bottom: 20px;
+        }
+        .line {
+            margin-bottom: 12px;
+            padding: 6px 0;
+        }
+        .en {
+            font-size: 1rem;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 4px;
+        }
+        .cn {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .content {
+            padding: 0;
+            margin: 0 0 40px 0;
+        }
+        .content h2 {
+            color: var(--spring-bud);
+            font-size:1.3rem;
+            margin-bottom:20px;
+        }
+        .content p {
+            color: var(--text);
+            font-size:1rem;
+            line-height:1.9;
+            margin-bottom:18px;
+        }
+        .tip-box {
+            background: rgba(79, 195, 247, 0.12);
+            border-left:3px solid var(--sky-blue);
+            padding:18px;
+            margin:26px 0;
+            border-radius: 0 12px 12px 0;
+        }
+        .tip-box h3 {
+            color: var(--spring-bud);
+            font-size:1rem;
+            margin-bottom:10px;
+        }
+
+        .dig-input {
+            width: 100%;
+            min-height: 80px;
+            margin: 10px 0 20px;
+            padding: 12px 14px;
+            background: rgba(20,20,35,0.5);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        .dig-input:focus {
+            border-color: var(--sky-blue);
+            background: rgba(20,20,35,0.7);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 24px; left:20px;
+            width:44px; height:44px;
+            border-radius:50%;
+            background: rgba(20,20,35,0.7);
+            border:1px solid rgba(255,255,255,0.1);
+            color:#fff;
+            display:grid; place-items:center;
+            cursor:pointer;
+            z-index:10;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            border-color: var(--spring-bud);
+            color: var(--spring-bud);
+        }
+        .finish-box {
+            background: rgba(79, 195, 247, 0.12);
+            border-left:3px solid var(--sky-blue);
+            padding: 24px;
+            margin: 40px 0;
+            border-radius: 0 12px 12px 0;
+            text-align: center;
+        }
+        .finish-title {
+            color: var(--spring-bud);
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+        }
+        .finish-text {
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px 0 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .footer-brand {
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+        .footer-brand span {
+            display: inline-block;
+            background: linear-gradient(90deg, #B7F700, #428DFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform: skew(-8deg);
+            animation: letterBounce 2.8s ease-in-out infinite alternate;
+        }
+        .footer-brand span:nth-child(1) { animation-delay: 0s; }
+        .footer-brand span:nth-child(2) { animation-delay: 0.15s; }
+        .footer-brand span:nth-child(3) { animation-delay: 0.3s; }
+        .footer-brand span:nth-child(4) { animation-delay: 0.45s; }
+        .footer-brand span:nth-child(5) { animation-delay: 0.6s; }
+        .footer-date {
+            font-size: 0.8rem;
+        }
+        .closing-note {
+            text-align: center;
+            color: var(--spring-bud);
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+        .gift-audio-btn {
+            display: block;
+            width: 90%;
+            max-width: 600px;
+            margin: 40px auto 50px;
+            padding: 20px 30px;
+            background: rgba(4, 54, 254, 0.15);
+            border: none;
+            border-radius: 12px;
+            color: var(--warm-yellow);
+            font-size: 1.1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(4, 54, 254, 0.2);
+        }
+        .gift-audio-btn:hover {
+            background: rgba(4, 54, 254, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(4, 54, 254, 0.35);
+            color: #fff;
+        }
+        .gift-audio-btn:focus {
+            outline: none;
+        }
+/* === Enhanced Interactions === */
+.scroll { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb { background: rgba(183,247,0,0.2); border-radius: 10px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: rgba(183,247,0,0.4); }
+#particleCanvas { will-change: transform, opacity; }
+h1 { will-change: transform; }
+.play-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.play-btn:hover { color: var(--spring-bud); transform: scale(1.15); }
+.play-btn:active { transform: scale(0.9); }
+.play-btn:focus-visible { outline: 2px solid var(--spring-bud); outline-offset: 2px; border-radius: 50%; }
+.back-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.back-btn:hover { background: rgba(183,247,0,0.15); border-color: var(--spring-bud); color: var(--spring-bud); transform: scale(1.1); box-shadow: 0 0 15px rgba(183,247,0,0.25); }
+.back-btn:active { transform: scale(0.95); }
+.back-btn:focus-visible { outline: 2px solid var(--spring-bud); outline-offset: 2px; }
+.progress-bar { transition: box-shadow 0.3s ease; cursor: pointer; }
+.progress-bar:hover { box-shadow: 0 0 12px rgba(183,247,0,0.2); }
+.dig-input { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.dig-input:hover { border-color: rgba(79,195,247,0.4); box-shadow: 0 0 8px rgba(79,195,247,0.08); }
+.dig-input:focus { border-color: var(--sky-blue); background: rgba(20,20,35,0.7); box-shadow: 0 0 15px rgba(79,195,247,0.15); }
+.tip-box { transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+.tip-box:hover { border-left-color: var(--sky-blue); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+.line { transition: all 0.3s ease; border-radius: 8px; padding: 8px 12px; margin-left: -12px; margin-right: -12px; }
+.line:hover { background: rgba(255,255,255,0.025); transform: translateX(4px); }
+.content h2 { position: relative; padding-bottom: 12px; }
+.content h2::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 2px; background: linear-gradient(90deg, var(--sky-blue), transparent); border-radius: 2px; }
+@keyframes subtleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.tag { animation: subtleFloat 3s ease-in-out infinite; }
+.closing-note { transition: all 0.3s ease; }
+.closing-note:hover { text-shadow: 0 0 15px rgba(183,247,0,0.3); }
+.gift-audio-btn { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+.gift-audio-btn:hover { background: rgba(4,54,254,0.3); transform: translateY(-3px); box-shadow: 0 0 30px rgba(4,54,254,0.4); color: #fff; }
+.gift-audio-btn:active { transform: scale(0.97); }
+body { animation: pageIn 0.1s ease; will-change: transform, opacity; }
+body.no-page-anim { animation: none !important; }
+@keyframes pageIn { from { opacity: 0.7; transform: translate3d(15px,0,0); } }
+    </style>
+</head>
+<body style="background-color:#0a0a14;">
+<div class="page-bg"></div>
+<canvas id="particleCanvas"></canvas>
+<button class="back-btn" onclick="location.href='hall.html'" aria-label="返回成长大厅">←</button>
+
+<div class="scroll">
+<div class="container">
+<header>
+    <div class="tag">DAY 7 · FINAL TRANSFORMATION</div>
+    <h1><span>终</span><span>极</span><span>蜕</span><span>变</span></h1>
+    <div class="personal-tag" id="personalTag"></div>
+    <p class="desc">第7天｜游戏人生：以玩家心态重构人生，在闯关升级中实现自我蜕变</p>
+</header>
+
+<div class="audio-tip">在开始今天的主题之前，请你认真听完这段关于游戏人生与棋盘哲学的演讲</div>
+
+<div class="player">
+    <div class="controls">
+        <button class="play-btn" id="toggleBtn" aria-label="播放音频">
+            <svg id="icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"></path>
+            </svg>
+        </button>
+        <div class="progress-bar" id="progressBar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="time-group">
+            <span id="current">0:00</span>
+            <span>/</span>
+            <span id="total">0:00</span>
+        </div>
+    </div>
+    <audio id="audio" preload="auto" src="https://sf5-hl-ali-cdn-tos.douyinstatic.com/obj/ies-music/7640512190058973990.mp3"></audio>
+</div>
+
+<div class="script-box">
+    <div class="script-title">励志音频｜完整英文对照</div>
+
+    <div class="line">
+        <div class="en">The world is a chessboard, on which we play a game that was never supposed to be fair but still excites us with its numerous possibilities.</div>
+        <div class="cn">世界是一个棋盘，在这个棋盘上，我们进行着一场本就不公平却因有着无数可能性而依旧让我们激动的游戏。</div>
+    </div>
+    <div class="line">
+        <div class="en">When I was 16, my dad recommended that I should sign up for a chess club and learn how to play.</div>
+        <div class="cn">我16岁的时候，我爸爸建议我去报名参加国际象棋俱乐部并学习如何下棋。</div>
+    </div>
+    <div class="line">
+        <div class="en">So I went, and my level was only good enough to play against a bunch of 10-year-olds.</div>
+        <div class="cn">于是我去了，我的水平只够和一群10岁的孩子对弈。</div>
+    </div>
+    <div class="line">
+        <div class="en">What's even more humiliating was that I actually had a hard time playing against them.</div>
+        <div class="cn">更丢人的是，即使和他们对弈，我依旧感到非常吃力。</div>
+    </div>
+    <div class="line">
+        <div class="en">Therefore, I became skeptical of the game and thought that it was unfair.</div>
+        <div class="cn">因此，我对这个游戏产生了怀疑，认为这个游戏不公平。</div>
+    </div>
+    <div class="line">
+        <div class="en">On the chessboard, there's a king, a queen, rooks, bishops, knights and pawns.</div>
+        <div class="cn">在棋盘上，有着“王”“后”“车”“象”“马”还有“兵”。</div>
+    </div>
+    <div class="line">
+        <div class="en">Different pieces with different status and importance, possessing different capabilities.</div>
+        <div class="cn">不同的棋子，有着不同的身份和重要性，拥有着不同的能力。</div>
+    </div>
+    <div class="line">
+        <div class="en">They stand in their strictly drawn little squares and line up accordingly to their value.</div>
+        <div class="cn">它们站在为它们严格划分的小方格中，并且根据自己的价值依次排开。</div>
+    </div>
+    <div class="line">
+        <div class="en">And let's face it, it's the same in real life.</div>
+        <div class="cn">面对这个事实吧，现实生活亦是如此。</div>
+    </div>
+    <div class="line">
+        <div class="en">Some of us matter, while some of us don't, at least not that much.</div>
+        <div class="cn">我们中有些人很重要，有些人则不重要，至少没那么重要。</div>
+    </div>
+    <div class="line">
+        <div class="en">Among the very first lines of "The Declaration Of Independence", this one goes: We hold these truths to be self-evident, that all men are created equal.</div>
+        <div class="cn">在《独立宣言》的开篇中，有这样一句话：“我们认为这些真理是不言而喻的，那就是，人人生而平等。”</div>
+    </div>
+    <div class="line">
+        <div class="en">What a beautiful line. But how can we convince ourselves that we are born equal while our ancestors didn't die equally?</div>
+        <div class="cn">多么美妙的一句话啊。然而，当我们的祖先不平等地死去时，我们又该如何说服自己人人生而平等呢？</div>
+    </div>
+    <div class="line">
+        <div class="en">I hate to say this, but we do inherit most of the social capitals that get to decide what kind of a role we start with when we come to this world.</div>
+        <div class="cn">我讨厌这样说，但我们每个人都会继承上一辈的大部分社会资本，而这些资本决定了我们来到这个世界时所扮演的角色。</div>
+    </div>
+    <div class="line">
+        <div class="en">However, the game still gets played forward.</div>
+        <div class="cn">然而，出于某种原因，这场游戏依旧不乏玩家。</div>
+    </div>
+    <div class="line">
+        <div class="en">For a reason, the board of 64 little squares is magically enough to create a stage for wonderful things to happen.</div>
+        <div class="cn">这个有着64个小方格的棋盘，有着足够的魔力去创造一个孕育奇迹的舞台。</div>
+    </div>
+    <div class="line">
+        <div class="en">In just the first four moves, there are 318 million different ways to play.</div>
+        <div class="cn">仅仅是开局的四步，就有着3亿1800万种玩法。</div>
+    </div>
+    <div class="line">
+        <div class="en">And in a game between two equal players, there will be around 50 moves in total.</div>
+        <div class="cn">并且在两个势均力敌的棋手的一场比赛中，大约总共有50步。</div>
+    </div>
+    <div class="line">
+        <div class="en">And just think about how many moves we take in lifetime.</div>
+        <div class="cn">想象一下，人的一生，又要走多少步。</div>
+    </div>
+    <div class="line">
+        <div class="en">I’ll say countless.</div>
+        <div class="cn">我会说有无数步。</div>
+    </div>
+    <div class="line">
+        <div class="en">And no one is able to predict what's going to happen next, which I think is the true beauty of our world.</div>
+        <div class="cn">没有人能够预测接下来会发生的事情，而在我看来，这正是我们这个世界的美好之处。</div>
+    </div>
+    <div class="line">
+        <div class="en">And that just paints a silver lining, like a little soldier, like you and me.</div>
+        <div class="cn">而这则为像你我这样的小兵，创造了一丝希望。</div>
+    </div>
+    <div class="line">
+        <div class="en">Because with a little but sufficient ability to checkmate and win the game.</div>
+        <div class="cn">因为靠着一点点但足够的能力，去将死对方然后赢得比赛。</div>
+    </div>
+    <div class="line">
+        <div class="en">Planning out my tactics and encountering the coincidences along the way, I may somehow work my way up until the last rank and become a queen at the end of the game.</div>
+        <div class="cn">通过布局策略与应对偶然事件，我或许能够在比赛尾声时走到对方底线，升变成“后”。</div>
+    </div>
+    <div class="line">
+        <div class="en">The world is not fair, but it doesn't make it any less worthy of living.</div>
+        <div class="cn">世界并不公平，但这不意味着人间不值得。</div>
+    </div>
+    <div class="line">
+        <div class="en">So go play with what you have carefully but boldly at the same time to unleash the unknown possibilities of life or change the game. Thank you.</div>
+        <div class="cn">因此，带着你所拥有的，去小心且大胆地“玩耍”吧，去释放人生未知的可能性，或者去改变这场游戏。谢谢大家。</div>
+    </div>
+    <div class="line">
+        <div class="en">So which piece do you think you are in this chessboard?</div>
+        <div class="cn">所以，你觉得自己是棋盘上的哪个棋子？</div>
+    </div>
+    <div class="line">
+        <div class="en">The pawn, the little soldier that stands in front.</div>
+        <div class="cn">“兵”，就是站在前面的小兵。</div>
+    </div>
+    <div class="line">
+        <div class="en">Why?</div>
+        <div class="cn">为什么呢？</div>
+    </div>
+    <div class="line">
+        <div class="en">Because I have nothing but time and I do not possess with me much social capital. And all I have to do is just to go forward and there's nothing going back.</div>
+        <div class="cn">因为我除了时间一无所有，并且我并不具备太多的社会资本，而且我能做的只有不断向前，没有回头的余地。</div>
+    </div>
+    <div class="line">
+        <div class="en">You're also talking about there are patterns and ways to sort out to win. Right?</div>
+        <div class="cn">你还说到了“套路”以及取胜之道，对吗？</div>
+    </div>
+    <div class="line">
+        <div class="en">So are you suggesting that we can also find a pattern of the development of human beings and development of the world?</div>
+        <div class="cn">那你是不是在说，在人类的发展进程以及世界的发展进程中，我们也能发现这样一种“模式”呢？</div>
+    </div>
+    <div class="line">
+        <div class="en">No, definitely not. Because we have this idea that we can look to the past and project the future. But every time we try to do that, we pretty much fail. From what I can see from history.</div>
+        <div class="cn">没有，当然没有，因为我们常常说回顾过去能够让我们看到未来的影子，但每次我们试着这样做时，就我所看到的历史而言，我们基本都失败了。</div>
+    </div>
+    <div class="line">
+        <div class="en">And in a chess game, you can never find the same game that actually turned out to be exactly with the same move, the same tactics.</div>
+        <div class="cn">在象棋比赛中，你永远不会找到一模一样的、有着一样的步数和一样的战略的一局比赛。</div>
+    </div>
+    <div class="line">
+        <div class="en">Because the game is just full of possibilities as I mentioned and there's no fixed pattern. And what we're going to do next can we only figure out now?</div>
+        <div class="cn">因为就像我说的那样，比赛充满了可能性，并且没有固定的套路，接下来我们会怎么做？我们能不能只聚焦当下……</div>
+    </div>
+    <div class="line">
+        <div class="en">The chessboard is about competition. Do you believe the world is about competition in essence?</div>
+        <div class="cn">棋盘本身是一场竞争，你相信这个世界的本质也是竞争吗？</div>
+    </div>
+    <div class="line">
+        <div class="en">Oh yes. It is a competition between the white and the black side of the two sides of the board. But in order to actually win the game, we also need cooperations with those pieces that have the same color as we. And this case would be family and friends and maybe total strangers that we need to work with to get to the goal.</div>
+        <div class="cn">当然，棋赛是一场白方与黑方之间的一场较量。但是，为了能够赢得比赛，我们同样需要与那些和我们有相同颜色的棋子合作，在这个问题上，便是家人、朋友，可能还有那些只有与之共事才能让我们达到目标的陌生人。</div>
+    </div>
+    <div class="line">
+        <div class="en">Do you have a vision one day you'll become a king?</div>
+        <div class="cn">你有想过有一天自己成为“王”吗？</div>
+    </div>
+    <div class="line">
+        <div class="en">Yes.</div>
+        <div class="cn">当然。</div>
+    </div>
+    <div class="line">
+        <div class="en">And when will that come?</div>
+        <div class="cn">这一天何时到来？</div>
+    </div>
+    <div class="line">
+        <div class="en">I have no idea.</div>
+        <div class="cn">我不知道。</div>
+    </div>
+    <div class="line">
+        <div class="en">And what if in the end of the game before the game even ends you were killed you were taken off the board. Is that possible?</div>
+        <div class="cn">如果……如果在比赛尾声，在比赛结束之前……你挂掉了，你被从棋盘上拿走了，有这种可能吗？</div>
+    </div>
+    <div class="line">
+        <div class="en">I really want to answer you but my time is up.</div>
+        <div class="cn">我很想回答你，但我的时间到了。</div>
+    </div>
+    <div class="line">
+        <div class="en">Sorry, time's up, thank you very much.</div>
+        <div class="cn">抱歉，时间到，非常感谢你！</div>
+    </div>
+    <div class="line">
+        <div class="en">Thank you.</div>
+        <div class="cn">谢谢大家。</div>
+    </div>
+</div>
+
+<div class="content">
+    <h2>Day7 核心｜游戏人生：以玩家心态重构人生，在闯关升级中实现自我蜕变</h2>
+
+    <p>当我们把人生视作一场专属的电子游戏，很多困扰我们的问题便有了全新的解法。这不是让我们对生活敷衍了事，而是以一种更具掌控感、更富趣味性的方式，去主动设计、参与和享受人生的每一个阶段。</p>
+
+    <p>在这场人生游戏里，我们首先要明确“游戏失败的代价”，也就是我们的“反愿景”。想想看，如果你五年、十年都毫无变化，你的生活会是什么样？是每天重复着令你厌烦的工作，在麻木中消耗光阴；还是困在无效的社交里，渐渐失去自我？这些你绝对不想过的人生图景，就是游戏里的“失败结局”。它不是用来打击我们的，而是像一面镜子，让我们清晰地看到自己厌恶的模样，从而激发出改变的动力。就像没有人愿意在游戏里一直失败一样，我们也会因为对“失败人生”的厌恶，而主动去寻求改变的路径。</p>
+
+    <p>接着，我们要设定“游戏通关的目标”，也就是我们的“愿景”。抛开现实的束缚，想象三年后你理想的日常是什么样的？是在自己热爱的事业里游刃有余，还是拥有健康的身体和充实的精神世界？这个愿景就是我们在人生游戏里的“通关画面”。它需要足够清晰、足够吸引你，才能让你在漫长的游戏进程中始终保持方向感。</p>
+
+    <p>有了目标，接下来就是规划“游戏的主线任务”，也就是我们的一年目标。这就像是游戏里推动剧情发展的关键任务，它能让我们的愿景从抽象变得具体。比如，如果你想在事业上有所突破，那么一年内掌握某项核心技能、完成某个重要项目，就可以成为你的主线任务。</p>
+
+    <p>“关卡BOSS”对应的则是我们的一月项目。这些项目是我们升级、获取技能的关键。就像游戏里打败BOSS会掉落装备一样，我们在完成一月项目的过程中，也能收获新的能力和经验。比如，为了掌握某项技能，你可以在一个月内深入学习该领域的经典书籍、参加相关的线上课程或者完成一个小型的实践项目。</p>
+
+    <p>“日常任务”就是我们的每日行动。这些看似微小的行动，却是推动我们靠近主线任务的基石。就像游戏里的日常任务能提供经验和资源一样，我们每天坚持的阅读、锻炼、学习等行为，也在潜移默化地塑造我们的人生。每天只需完成2-3件核心事，就能让我们保持在游戏的“进程”中。</p>
+
+    <p>“游戏规则”即我们为自己设定的约束。很多人觉得约束会限制自由，但在游戏里，规则恰恰是激发创造力的关键。比如，你可以设定自己每天必须在某个时间段专注工作，不能被手机干扰；或者每周必须有固定的时间用于自我提升。这些规则不是枷锁，而是帮助我们在人生游戏里保持专注、高效推进的保障。</p>
+
+    <p>以这样的游戏化思维去经营人生，我们就能拥有更清晰的身份认知。你不再是被动接受生活安排的“打工人”或者“普通人”，而是自己人生游戏的“玩家”。你可以根据自己的“职业技能树”去升级，就像游戏角色学习新技能一样；你可以在面对“人生副本”（比如一次重要的演讲、一个棘手的项目）时，制定攻略，然后一步步攻克。</p>
+
+    <p>当你以玩家心态面对人生时，“放弃”就不再是一个带有负罪感的词汇。在游戏里，我们会尝试不同的策略，也会在某个关卡失败后重新开始，这都是正常的游戏进程。同样，在人生里，放弃错误的目标，就像在游戏里放弃无效的任务一样，是为了筛选出真正属于你的方向。你不必因为暂时的“卡关”而自责，只需调整策略，继续前行。</p>
+
+    <p>这种游戏化的人生态度，还能帮我们提升“心智层级”。在人生游戏里，你会不断遇到新的挑战，需要从不同的角度去思考问题，这就像在游戏里不断解锁新的地图和剧情，你的心智也在这个过程中从低级向高级进化。你会从一开始的冲动、自我保护，逐渐成长为能站在系统层面思考、不被固有身份束缚的“高级玩家”。</p>
+
+    <p>真正的“游戏人生”，是让我们在清醒的认知下，主动选择自己的“游戏模式”。你可以选择“休闲模式”，享受生活的宁静与惬意；也可以选择“硬核模式”，在挑战中快速成长。关键是，你要成为自己人生游戏的“设计者”和“掌控者”，而不是被生活推着走的“NPC”。</p>
+
+    <p>当你把人生当作一场游戏，你会发现，那些曾经让你焦虑、迷茫的时刻，都变成了游戏里的“剧情节点”和“挑战关卡”。你会更愿意去尝试、去探索、去迭代，因为你知道，这只是游戏的一部分，而你最终的目标是“通关”——过上你真正想要的人生。</p>
+
+    <p>所以，不妨从现在开始，设计属于你的人生游戏。明确你的“反愿景”和“愿景”，规划好“主线任务”“关卡BOSS”和“日常任务”，设定好“游戏规则”。然后，以一个玩家的心态，满怀热情地投入到这场人生游戏中。在这个过程中，你会不断解锁新的“成就”，提升自己的“等级”，最终在人生的“通关画面”里，看到那个你理想中的自己。这不是对生活的逃避，而是对生活的主动拥抱，是一种能让你在改变中找到乐趣、在成长中获得掌控的智慧选择。</p>
+
+    <div class="tip-box">
+        <h3>7天终极蜕变 · 游戏人生设计（必须完成）</h3>
+        
+        <p>1. 写下你的【反愿景】：你绝对不想过的人生是什么样子？</p>
+        <textarea class="dig-input" id="dig1" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>2. 写下你的【终极愿景】：三年后你理想的人生状态是什么？</p>
+        <textarea class="dig-input" id="dig2" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>3. 设定你的【主线任务】：未来一年内最重要的目标是什么？</p>
+        <textarea class="dig-input" id="dig3" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>4. 列出你的【关卡BOSS】：接下来一个月你要攻克的核心项目？</p>
+        <textarea class="dig-input" id="dig4" placeholder="请在这里输入你的答案..."></textarea>
+        
+        <p>5. 制定你的【日常任务】：每天坚持的2-3件核心行动是什么？</p>
+        <textarea class="dig-input" id="dig5" placeholder="请在这里输入你的答案..."></textarea>
+
+        <p>6. 写下你的【游戏宣言】：从今天起，我将以玩家心态，开启我的游戏人生。</p>
+        <textarea class="dig-input" id="dig6" placeholder="请在这里输入你的答案..."></textarea>
+    </div>
+
+    <div class="finish-box">
+        <div class="finish-title">🎉 恭喜你完成 7 天心智蜕变之旅 🎉</div>
+        <div class="finish-text">
+            你不再是生活的被动者，而是人生游戏的首席玩家。<br>
+            闯关、升级、蜕变、通关，从此人生由你定义。
+        </div>
+    </div>
+
+    <div class="closing-note">
+        7天只是开始，真正的人生游戏，现在才正式上线。<br>
+        愿你以热爱为燃料，以心智为装备，一路通关，活成理想的模样。
+    </div>
+
+    <a href="gift.html" class="gift-audio-btn">最后送你一段沉浸式音频致--努力的你</a>
+</div>
+
+<div class="footer">
+    <div class="footer-brand"><span>Y</span><span>o</span><span>u</span> <span>捻</span><span>光</span></div>
+    <div class="footer-date" id="footerDate"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const audio = document.getElementById('audio');
+const toggleBtn = document.getElementById('toggleBtn');
+const icon = document.getElementById('icon');
+const progress = document.getElementById('progress');
+const current = document.getElementById('current');
+const total = document.getElementById('total');
+const progressBar = document.getElementById('progressBar');
+
+const playSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>`;
+const pauseSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"></path></svg>`;
+
+function fmt(t) {
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+}
+
+audio.addEventListener('loadedmetadata', () => {
+    total.innerText = fmt(audio.duration);
+});
+
+toggleBtn.addEventListener('click', () => {
+    if (audio.paused) {
+        audio.play();
+        icon.innerHTML = pauseSvg;
+    } else {
+        audio.pause();
+        icon.innerHTML = playSvg;
+    }
+});
+
+audio.addEventListener('timeupdate', () => {
+    current.innerText = fmt(audio.currentTime);
+    progress.style.width = (audio.currentTime / audio.duration) * 100 + '%';
+});
+
+let isDragging = false;
+function seekToPosition(e) {
+    e.preventDefault();
+    const rect = progressBar.getBoundingClientRect();
+    const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+    const percent = (clientX - rect.left) / rect.width;
+    const seekTime = audio.duration * Math.max(0, Math.min(1, percent));
+    
+    audio.currentTime = seekTime;
+    progress.style.width = (seekTime / audio.duration) * 100 + '%';
+    current.innerText = fmt(seekTime);
+}
+
+progressBar.addEventListener('mousedown', (e) => { isDragging = true; seekToPosition(e); });
+document.addEventListener('mousemove', (e) => { if(isDragging) seekToPosition(e); });
+document.addEventListener('mouseup', () => { isDragging = false; });
+
+progressBar.addEventListener('touchstart', (e) => { isDragging = true; seekToPosition(e); });
+document.addEventListener('touchmove', (e) => { if(isDragging) seekToPosition(e); });
+document.addEventListener('touchend', () => { isDragging = false; });
+
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let w = innerWidth, h = innerHeight;
+canvas.width = w; canvas.height = h;
+class Particle{
+  constructor(){
+    this.x=Math.random()*w;
+    this.y=Math.random()*h;
+    this.s=Math.random()*1.5+0.3;
+    this.vx=(Math.random()-0.5)*0.3;
+    this.vy=(Math.random()-0.5)*0.3;
+    this.o=Math.random()*0.4+0.1;
+    this.hue = Math.random() > 0.5 ? 220 + Math.random()*20 : 90 + Math.random()*20;
+  }
+  update(){
+    this.x+=this.vx;
+    this.y+=this.vy;
+    if(this.x<0||this.x>w)this.vx*=-1;
+    if(this.y<0||this.y>h)this.vy*=-1;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.s,0,Math.PI*2);
+    ctx.fillStyle=`hsla(${this.hue}, 90%, 65%, ${this.o})`;
+    ctx.fill();
+  }
+}
+const particles=Array.from({length:80},()=>new Particle());
+function anim(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(anim);
+}
+anim();
+
+const week = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const now = new Date();
+const dayName = week[now.getDay()];
+const monthName = months[now.getMonth()];
+const dateStr = `${monthName} ${now.getDate()}, ${now.getFullYear()} · ${dayName}`;
+document.getElementById('footerDate').innerText = dateStr;
+
+const storageKey = "day7_dig_data";
+function loadDigData() {
+    const saved = localStorage.getItem(storageKey);
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    document.getElementById('dig1').value = data.q1 || '';
+    document.getElementById('dig2').value = data.q2 || '';
+    document.getElementById('dig3').value = data.q3 || '';
+    document.getElementById('dig4').value = data.q4 || '';
+    document.getElementById('dig5').value = data.q5 || '';
+    document.getElementById('dig6').value = data.q6 || '';
+}
+function saveDigData() {
+    const data = {
+        q1: document.getElementById('dig1').value,
+        q2: document.getElementById('dig2').value,
+        q3: document.getElementById('dig3').value,
+        q4: document.getElementById('dig4').value,
+        q5: document.getElementById('dig5').value,
+        q6: document.getElementById('dig6').value
+    };
+    localStorage.setItem(storageKey, JSON.stringify(data));
+}
+document.querySelectorAll('.dig-input').forEach(input => {
+    input.addEventListener('input', saveDigData);
+});
+window.addEventListener('DOMContentLoaded', loadDigData);
+</script>
+<script>
+(function(){
+var n=performance.getEntriesByType('navigation')[0];
+if(n&&n.type==='back_forward') document.body.classList.add('no-page-anim');
+var pn=localStorage.getItem('playerName');if(pn)document.getElementById('personalTag').innerText=pn+' 的成长之旅';
+var s1=localStorage.getItem('startDate'),jd=7;
+if(s1){var st=new Date(parseInt(s1));st.setHours(0,0,0,0);var n2=new Date();n2.setHours(0,0,0,0);jd=Math.min(Math.floor((n2-st)/86400000)+1,7);}
+var dp=document.getElementById('dayProgress');
+if(!dp){dp=document.createElement('div');dp.id='dayProgress';dp.className='day-progress';var h1=document.querySelector('header h1');if(h1)h1.parentNode.insertBefore(dp,h1);}
+if(dp)dp.innerText='你的旅程 · 第 '+jd+'/7 天';
+var bb=document.querySelector('.back-btn');if(bb){var m=bb.getAttribute('onclick');if(m){var u=m.match(/location\.href='([^']+)'/);if(u){bb.removeAttribute('onclick');bb.addEventListener('click',function(e){e.preventDefault();location.href=u[1]});}}}
+})();
+</script>
+</body>
+</html>
